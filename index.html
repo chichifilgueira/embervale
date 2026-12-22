@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Embervale">
+<meta name="theme-color" content="#1c1710">
 <title>Embervale</title>
 <meta name="claude:search" content="Embervale is an old-school, tile-based fantasy MMO-style RPG in the spirit of classic browser adventure games. Players chop trees, mine ore, fish, cook, smith and bury bones to level eleven skills from 1 to 99, fight monsters with their own loot tables, and take on dragons and three boss monsters. It has a minimap, right-click menus, a 28-slot inventory, a bank, shops, quests and prayers, drawn in a stone-and-parchment interface.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6436,7 +6441,7 @@ function openWorldMap(pin) {
 }
 function openHelp() {
   showWin('help', () => {
-    winEl.innerHTML = winFrame('How to play', '<div class="scroll-p"><p><b>Left-click</b> does the top option shown at the top-left of the screen. <b>Right-click</b> (or long-press) opens every option: Attack, Talk-to, Take, Examine and so on.</p>' +
+    winEl.innerHTML = winFrame('How to play', '<div class="scroll-p"><p><b>On a phone:</b> tap to do the top action, press and hold for every option, and pinch to zoom. Turn your phone sideways for the biggest view. On iPhone, tap Share then <b>Add to Home Screen</b> to play full screen without the browser bars.</p><p><b>Left-click</b> does the top option shown at the top-left of the screen. <b>Right-click</b> (or long-press) opens every option: Attack, Talk-to, Take, Examine and so on.</p>' +
       '<p><b>Skills</b> level 1–99 on the classic XP curve. Better trees, rocks and fish need higher levels: Oak 15, Willow 30, Maple 45, Yew 60, Magic 75; Iron 15, Coal 30, Mithril 55, Adamantite 70, Runite 85.</p>' +
       '<p><b>Smithing:</b> smelt ore at a furnace, then hammer bars into weapons and armour at an anvil. <b>Cooking:</b> light logs with a tinderbox, or use a range, and cook your catch. Higher level, fewer burnt fish.</p>' +
       '<p><b>Combat:</b> pick a style in the Combat tab (Attack, Strength or Defence XP). Eat food from your pack to heal. Pray at altars, bury bones for Prayer XP and use Protect prayers against bosses.</p>' +
@@ -6466,11 +6471,11 @@ function nextDialog() {
     dlgEl.innerHTML = '<div class="dtitle">Select an Option</div>' + n.opts.map((o, i) => '<div class="dopt" data-o="' + i + '">' + esc(o[0]) + '</div>').join('');
   } else {
     const isP = n.s === P.name;
-    dlgEl.innerHTML = '<div class="dname" style="color:' + (isP ? '#7cf' : '#f88') + '">' + esc(n.s) + '</div><div class="dtext">' + esc(n.t) + '</div><div class="dcont">Click here to continue</div>';
+    dlgEl.innerHTML = '<div class="dname" style="color:' + (isP ? '#7cf' : '#f88') + '">' + esc(n.s) + '</div><div class="dtext">' + esc(n.t) + '</div><div class="dcont">' + (TOUCH ? 'Tap' : 'Click') + ' here to continue</div>';
   }
-  dlgEl.style.display = 'flex';
+  dlgEl.style.display = 'flex'; document.body.classList.add('dlg');
 }
-function endDialog() { dlgQueue = null; dlgEl.style.display = 'none'; dlgEl.innerHTML = ''; }
+function endDialog() { dlgQueue = null; dlgEl.style.display = 'none'; dlgEl.innerHTML = ''; document.body.classList.remove('dlg'); }
 hooks.dialogEnd = () => { if (dlgQueue) endDialog(); };
 dlgEl.addEventListener('click', e => {
   if (!dlgQueue) return;
@@ -6591,7 +6596,8 @@ function startScreen(existing, go) {
     winEl.innerHTML = '<div class="start"><h1>Embervale</h1><p class="tag">An old-school adventure of skills, loot and dragons</p>' + cont +
       '<label>Your name <input id="st_name" maxlength="12" value="' + esc(existing ? '' : '') + '" placeholder="Adventurer"></label>' +
       '<div class="rates">' + [[1, 'Classic', 'The real grind. Level 99 is a lifetime.'], [5, 'Brisk', 'Five times faster. Dragons in an evening or two.'], [25, 'Blitz', 'See the whole game in an afternoon.']].map(([r, n, d], i) => '<label class="rate"><input type="radio" name="rate" value="' + r + '"' + (i === 0 ? ' checked' : '') + '><b>' + r + 'x ' + n + '</b><small>' + d + '</small></label>').join('') + '</div>' +
-      '<button id="st_new" class="big">' + (existing ? 'Start a new character' : 'Begin your adventure') + '</button></div>';
+      '<button id="st_new" class="big">' + (existing ? 'Start a new character' : 'Begin your adventure') + '</button><button class="restore" id="st_restore">Have a backup code? Restore your character</button></div>';
+    $('st_restore').onclick = () => openRestore(existing, go);
     if (existing) $('st_cont').onclick = () => { closeWin(true); go(existing); };
     $('st_new').onclick = () => {
       const nm = ($('st_name').value || 'Adventurer').replace(/[^\w ]/g, '').trim().slice(0, 12) || 'Adventurer';
@@ -6800,7 +6806,7 @@ function openLamp(slot) {
     winEl.querySelector('.skills').onclick = e => { const b = e.target.closest('[data-lamp]'); if (!b) return; closeWin(); rubLamp(slot, b.dataset.lamp); refreshUI(); };
   }, 'small');
 }
-function openSaveCode() {
+function openSaveCodeOld() {
   showWin('savecode', () => {
     const code = exportSave();
     winEl.innerHTML = winFrame('Save backup code', '<p>This code is your whole character. Copy it somewhere safe. Paste it here on any device to restore your progress.</p><textarea id="sc_out" rows="5" readonly>' + esc(code) + '</textarea><div class="btns"><button class="go" id="sc_copy">Copy code</button></div>' +
@@ -7088,6 +7094,243 @@ NPC_EXTRA.oren = (n, s) => dialog([s('Capes of Accomplishment, for those who rea
   }],
   ['What do the capes do?', () => dialog([s('Each cape carries a little of its skill\'s power. Wear the Cooking cape and you\'ll never burn a thing. The Fishing cape makes the fish bite for you.'), s('Some capes take you places: Crafting, Slayer, Runecrafting and Farming. Check the Worn tab while wearing one: you can see its perk, do its emote and teleport.'), s('Master two skills and all your capes get a gold trim. Master all of them and I\'ll sell you the Max cape: every perk at once.')])],
   ['Goodbye.', null]] }]);
+// ================================================================
+//  MOBILE — phone layouts (landscape + portrait), touch controls,
+//  and sturdier, shorter save codes
+// ================================================================
+const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+if (TOUCH) document.documentElement.classList.add('touch');
+document.head.insertAdjacentHTML('beforeend', '<style>' + `
+.touch body,.touch #view{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.touch input,.touch textarea{-webkit-user-select:text;user-select:text;font-size:16px}
+body{touch-action:manipulation}
+#mobbar{display:none;position:absolute;left:6px;top:6px;z-index:6;gap:4px}
+#mobbar button{background:rgba(42,35,26,.88);border:1px solid #000;box-shadow:inset 0 0 0 1px #5d5447;color:#e8e0c8;min-width:38px;min-height:34px;padding:2px 8px;font-size:13px;border-radius:3px}
+#rotateTip{display:none;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;background:rgba(216,200,160,.95);color:#1a1208;border:2px solid #5d4a2a;padding:6px 10px;font-size:13px;border-radius:4px;white-space:nowrap}
+#rotateTip button{margin-left:8px;min-height:26px;padding:0 8px}
+.sc-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#sc_msg.ok{color:#9f9}#sc_msg.bad{color:#f88}
+.start .restore{display:block;margin:10px auto 0;background:none;border:0;color:#9cf;text-decoration:underline;font-size:14px}
+
+/* ---- phones: shared ---- */
+.mob #miniWrap{position:absolute;top:4px;right:4px;width:150px;height:124px;pointer-events:none;background:none;border:0;z-index:4;display:block}
+.mob #miniWrap>*{pointer-events:auto}
+.mob #minimap{position:absolute;right:0;top:0;width:112px;height:112px;box-shadow:0 0 0 3px #1a140c}
+.mob .orb{width:34px;height:34px;font-size:12px;border-width:2px;left:0}
+.mob .orb.hp{top:0}.mob .orb.prayer{top:38px}.mob .orb.run{top:76px;left:0;right:auto}
+.mob .orb.spec{top:88px;left:40px}
+.mob #xptotal,.mob #hover{display:none}
+.mob #xpdrops{right:160px;top:6px}
+.mob #side{grid-template-rows:auto minmax(0,1fr)}
+.mob #tabs{padding:3px;gap:2px}
+.mob #tabs button{min-height:28px;padding:2px 0;font-size:11px}
+.mob #tabbody{padding:5px}
+.mob .slot{height:38px}
+.mob .win>.wtitle,.mob .win>.wbody,.mob .win>.start{width:min(var(--w),98%)}
+.mob .win .wtitle{font-size:15px;padding:4px 8px}
+.mob .win .x{width:30px;height:30px}
+.mob .win .wbody{max-height:calc(100% - 48px);padding:8px}
+.mob .win .wtitle{margin-top:4px}
+.mob .win .wbody{margin-bottom:4px}
+.mob #areaname{font-size:22px}
+.mob .start{padding:10px 14px;max-height:96%}
+.mob .start h1{font-size:30px}
+.mob .start .tag{margin:2px 0 8px}
+.mob .start label{margin:6px 0}
+.mob .rate{padding:5px}
+.mob .rate small{font-size:11px}
+.mob button.big{font-size:16px;padding:8px;margin-top:8px}
+.mob.land .rates{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mob #dialog .dtext,.mob #dialog .dname{font-size:14px}
+.mob #dialog{padding:4px 10px;gap:2px}
+.mob #dialog .dopt{padding:3px 0}
+.mob #lvlup{font-size:12px;padding:5px 8px;bottom:auto;top:6px}
+
+/* ---- phones held sideways ---- */
+.mob.land header{display:none}
+.mob.land #app{grid-template-rows:minmax(0,1fr)}
+.mob.land #game{grid-template-columns:minmax(0,1fr) min(290px,38vw);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.mob.land #left{grid-template-rows:minmax(0,1fr) 0;position:relative}
+.mob.land #chatWrap{position:absolute;left:0;bottom:0;width:min(62%,460px);height:84px;background:rgba(20,16,10,.72);border:0;border-top:2px solid rgba(0,0,0,.6);border-right:2px solid rgba(0,0,0,.6);z-index:5}
+.mob.land #chatlog{font-size:12px;padding:3px 7px}
+.mob.land.chatoff #chatWrap{height:0;border:0}
+.mob.land body.dlg #chatWrap{width:100%;height:46%;background:#d8c8a0}
+.mob.land #mobbar{display:flex}
+.mob.land #tabs{grid-template-columns:repeat(5,1fr)}
+
+/* ---- phones held upright ---- */
+.mob.port html,.mob.port body{height:100%;overflow:hidden}
+html.mob.port,html.mob.port body{height:100%;overflow:hidden}
+.mob.port #app{height:100dvh;grid-template-rows:40px minmax(0,1fr)}
+.mob.port header{gap:6px;padding:0 8px}
+.mob.port header h1{font-size:19px}
+.mob.port header p{display:none}
+.mob.port header button{padding:3px 7px;font-size:12px;min-height:30px}
+.mob.port #game{grid-template-columns:1fr;grid-template-rows:minmax(0,54fr) minmax(0,46fr)}
+.mob.port #left{grid-template-rows:minmax(0,1fr) 70px;border-right:0}
+.mob.port body.dlg #left{grid-template-rows:minmax(0,1fr) 150px}
+.mob.port #chatlog{font-size:12px;padding:3px 8px}
+.mob.port #side{border-left:0;border-top:2px solid #000}
+.mob.port #tabbody{max-height:none}
+.mob.port .slot{height:34px}
+.mob.port #rotateTip.show{display:block}
+` + '</style>');
+
+// ---------- layout switching ----------
+const sideEl = $('side'), miniEl = $('miniWrap'), viewWrapEl = $('viewWrap');
+let mobMode = '';
+function applyLayout() {
+  const w = innerWidth, h = innerHeight, small = Math.min(w, h) <= 560 && TOUCH || Math.min(w, h) <= 500;
+  const mode = !small ? '' : w > h ? 'land' : 'port';
+  if (mode === mobMode) return;
+  const root = document.documentElement;
+  root.classList.toggle('mob', !!mode); root.classList.toggle('land', mode === 'land'); root.classList.toggle('port', mode === 'port');
+  if (mode && miniEl.parentElement !== viewWrapEl) viewWrapEl.appendChild(miniEl);
+  if (!mode && miniEl.parentElement !== sideEl) sideEl.insertBefore(miniEl, sideEl.firstChild);
+  if (mode && !mobMode && TS > 36) setZoom(34);
+  if (!mode && mobMode && TS < 40) setZoom(44);
+  mobMode = mode;
+  requestAnimationFrame(() => { resizeView(); if (typeof refreshUI === 'function' && started) refreshUI(true); });
+}
+viewWrapEl.insertAdjacentHTML('beforeend', '<div id="mobbar"><button id="mb_map" title="World map">Map</button><button id="mb_chat" title="Show or hide chat">Chat</button><button id="mb_help" title="How to play">Help</button><button id="mb_save" title="Save">Save</button>' + (document.fullscreenEnabled ? '<button id="mb_full" title="Full screen">&#x26F6;</button>' : '') + '</div>' +
+  '<div id="rotateTip">Turn your phone sideways for a bigger view<button id="rt_x">OK</button></div>');
+$('mb_map').onclick = () => $('hb_map').click();
+$('mb_help').onclick = () => $('hb_help').click();
+$('mb_save').onclick = () => $('hb_save').click();
+$('mb_chat').onclick = () => document.documentElement.classList.toggle('chatoff');
+if ($('mb_full')) $('mb_full').onclick = goFullscreen;
+$('rt_x').onclick = () => { $('rotateTip').classList.remove('show'); try { sessionStorage.setItem('ev_rot', '1'); } catch (e) {} };
+function goFullscreen() {
+  const d = document;
+  if (d.fullscreenElement) return d.exitFullscreen();
+  d.documentElement.requestFullscreen().then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {});
+}
+function showRotateTip() { try { if (sessionStorage.getItem('ev_rot')) return; } catch (e) {} $('rotateTip').classList.add('show'); setTimeout(() => $('rotateTip').classList.remove('show'), 9000); }
+addEventListener('resize', applyLayout);
+addEventListener('orientationchange', () => setTimeout(applyLayout, 200));
+applyLayout();
+if (mobMode === 'port') setTimeout(showRotateTip, 1500);
+
+// touch wording in chat messages
+const _msg = hooks.msg;
+hooks.msg = (t, c) => _msg(TOUCH && typeof t === 'string' ? t.replace(/Right-click/g, 'Long-press').replace(/right-click/g, 'long-press').replace(/Left-click/g, 'Tap').replace(/left-click/g, 'tap') : t, c);
+
+// pinch to zoom on the game view
+let pinch = null;
+view.addEventListener('touchstart', e => {
+  if (e.touches.length === 2) {
+    if (pressT && pressT !== 'fired') clearTimeout(pressT); pressT = null;
+    const [a, b] = e.touches; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), ts: TS };
+  }
+}, { passive: true });
+view.addEventListener('touchmove', e => {
+  if (pinch && e.touches.length === 2) { const [a, b] = e.touches; setZoom(pinch.ts * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d); }
+}, { passive: true });
+view.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; }, { passive: true });
+
+// ================================================================
+//  Save codes, version 2: compressed, checked, and forgiving of
+//  whatever a messaging app does to them on the way
+// ================================================================
+const toB64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const fromB64u = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+const codeSum = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+async function makeSaveCode() {
+  const json = JSON.stringify(serialize());
+  if (!window.CompressionStream) return exportSave();
+  const buf = new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+  const body = toB64u(buf);
+  return 'EV2:' + body.length + ':' + codeSum(body) + ':' + body;
+}
+async function readSaveCode(raw) {
+  let s = String(raw || '').replace(/[\s\u200B-\u200D\u2060\uFEFF"'`<>]/g, '');
+  const at = s.search(/EV[12]:/);
+  if (at < 0) throw new Error('That doesn\'t contain an Embervale save code. Codes start with EV2: (or EV1: for older ones).');
+  s = s.slice(at);
+  let data;
+  if (s.startsWith('EV1:')) {
+    const body = (s.slice(4).match(/^[A-Za-z0-9+/=]*/) || [''])[0];
+    try { data = JSON.parse(decodeURIComponent(escape(atob(body)))); }
+    catch (e) { throw new Error('This older code is damaged or cut off (it has ' + fmt(body.length) + ' characters). Make a fresh code on your other device after updating the game there, and send it with "Save as file" if you can.'); }
+  } else {
+    const m = s.slice(4).match(/^(\d+):([a-z0-9]+):([A-Za-z0-9_-]*)/);
+    if (!m) throw new Error('This code is damaged near the start. Copy it again from the start, including "EV2:".');
+    const len = +m[1], body = m[3];
+    if (body.length < len) throw new Error('This code is cut off: it has ' + fmt(body.length) + ' of its ' + fmt(len) + ' characters. The app you used to send it probably shortened it. Try "Save as file" instead, or send it by email.');
+    const b = body.slice(0, len);
+    if (codeSum(b) !== m[2]) throw new Error('This code was changed on the way here: at least one character is different. Copy it again, or use "Save as file".');
+    if (!window.DecompressionStream) throw new Error('This browser is too old to read save codes. Update it and try again.');
+    const json = await new Response(new Blob([fromB64u(b)]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
+    data = JSON.parse(json);
+  }
+  if (!data || !data.xp || !data.inv) throw new Error('That save code is incomplete.');
+  return data;
+}
+async function loadSaveCode(raw) {
+  const data = await readSaveCode(raw);
+  P = deserialize(data); P.area = '';
+  spawnFollower(); saveGame(true); hooks.refresh();
+  return P.name;
+}
+// in the claude.ai viewer files go through its downloads capability; elsewhere a normal download link
+let dlCap = null;
+const inViewer = !!(window.claude && typeof window.claude.use === 'function');
+if (inViewer) window.claude.use('downloads').then(d => { dlCap = d; }, () => {});
+async function downloadText(name, text) {
+  if (dlCap) { try { await dlCap.save({ filename: name, data: text }); return true; } catch (e) { return false; } }
+  if (inViewer) return false;
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    return true;
+  } catch (e) { return false; }
+}
+function copyText(text, ta) {
+  const fallback = () => { try { ta.focus(); ta.setSelectionRange(0, text.length); return document.execCommand('copy'); } catch (e) { return false; } };
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, fallback);
+  return Promise.resolve(fallback());
+}
+// paste + file restore controls, used in the Options window and on the start screen
+function restoreControls(prefix) {
+  return '<textarea id="' + prefix + '_in" rows="4" placeholder="Paste your save code here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>' +
+    '<div class="sc-row"><button id="' + prefix + '_load" class="danger">Load this code</button><button id="' + prefix + '_file">Load from file</button><input type="file" id="' + prefix + '_fin" accept=".txt,text/plain" hidden></div>';
+}
+function bindRestore(prefix, msgEl, onData) {
+  const run = raw => {
+    msgEl.className = ''; msgEl.textContent = 'Reading code...';
+    readSaveCode(raw).then(data => onData(data), e => { msgEl.className = 'bad'; msgEl.textContent = e.message; });
+  };
+  $(prefix + '_load').onclick = () => { const v = $(prefix + '_in').value; if (!v.trim()) { msgEl.className = 'bad'; msgEl.textContent = 'Paste a code first.'; return; } run(v); };
+  $(prefix + '_file').onclick = () => $(prefix + '_fin').click();
+  $(prefix + '_fin').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(run, () => { msgEl.className = 'bad'; msgEl.textContent = 'Couldn\'t read that file.'; }); };
+}
+function openSaveCode() {
+  showWin('savecode', () => {
+    if ($('sc_in')) return; // built once: the game refreshing must not wipe a pasted code
+    winEl.innerHTML = winFrame('Save backup code', '<p>This code is your whole character. Keep it somewhere safe, and paste it into the game on any device to carry on.</p>' +
+      '<textarea id="sc_out" rows="4" readonly>Making your code...</textarea><div class="sc-row"><button class="go" id="sc_copy">Copy code</button><button id="sc_dl">Save as file</button></div><p class="sub" id="sc_len"></p>' +
+      '<h3>Restore from a code</h3>' + restoreControls('sc') + '<p class="sub" id="sc_msg"></p>');
+    const msg = $('sc_msg');
+    let code = '';
+    makeSaveCode().then(c => { code = c; const o = $('sc_out'); if (!o) return; o.value = c; $('sc_len').textContent = 'Your code is ' + fmt(c.length) + ' characters long. If a messaging app cuts it short, use "Save as file" and send the file instead.'; });
+    $('sc_copy').onclick = () => { if (!code) return; copyText(code, $('sc_out')).then(ok => { msg.className = ok ? 'ok' : 'bad'; msg.textContent = ok ? 'Copied! Paste it somewhere safe.' : 'Your browser blocked copying. Press and hold the code, choose Select All, then Copy.'; }); };
+    $('sc_dl').onclick = () => { if (!code) return; downloadText('embervale-save-' + P.name.replace(/\W/g, '') + '.txt', code).then(ok => { msg.className = ok ? 'ok' : 'bad'; msg.textContent = ok ? 'Saved as a file. On your phone, use "Load from file" to restore it.' : 'Couldn\'t save a file here. Use Copy code instead.'; }); };
+    bindRestore('sc', msg, data => confirmBox('Replace your current character with ' + (data.name || 'the one in this code') + '?', () => {
+      P = deserialize(data); P.area = ''; spawnFollower(); saveGame(true); closeWin(); hooks.refresh();
+      say('Save restored. Welcome back, ' + P.name + '!', '#0f0');
+      dialog([{ s: 'Embervale', t: 'Save restored. Welcome back, ' + P.name + '!' }]);
+    }, () => openSaveCode()));
+  });
+}
+// restoring from the start screen, so a new device can load straight away
+function openRestore(existing, go) {
+  showWin('start', () => {
+    if ($('sr_in')) return;
+    winEl.innerHTML = '<div class="start"><h1>Embervale</h1><p class="tag">Restore your character</p><p>Paste the backup code from Options &rarr; Backup code on your other device, or load the file you saved.</p>' + restoreControls('sr') + '<p class="sub" id="sr_msg"></p><button class="restore" id="sr_back">Back</button></div>';
+    $('sr_back').onclick = () => startScreen(existing, go);
+    bindRestore('sr', $('sr_msg'), data => { closeWin(true); go(data); setTimeout(() => { saveGame(true); say('Save restored. Welcome back, ' + data.name + '!', '#0f0'); }, 300); });
+  }, 'big start-win');
+}
 // ================================================================
 //  AUDIO — synthesised MIDI-style music & sound effects (Web Audio)
 // ================================================================
