@@ -51,7 +51,7 @@ header button:hover{color:#ff0}
 @keyframes cross{from{opacity:1;transform:translate(-50%,-50%) scale(1.2)}to{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
 </style>
 <div id="app">
-<header><h1>Embervale</h1><p>Chop, mine, fish, smith and slay your way from Ashby to the Elder Dragon's caldera.</p><button id="hb_map">World map</button><button id="hb_help">How to play</button><button id="hb_backup">Backup</button><button id="hb_save">Save</button></header>
+<header><h1>Embervale</h1><p>Chop, mine, fish, smith and slay your way from Ashby to the Elder Dragon's caldera.</p><button id="hb_map">World map</button><button id="hb_help">How to play</button><button id="hb_retreat">Retreat</button><button id="hb_backup">Backup</button><button id="hb_save">Save</button></header>
 <main id="game">
 <section id="left">
 <div id="viewWrap"><canvas id="view"></canvas><div id="hover"></div><div id="areaname"></div><div id="xptotal"></div><div id="xpdrops"></div><div id="lvlup"></div><div id="win" class="win"></div></div>
@@ -1352,9 +1352,123 @@ const ALL99 = Object.fromEntries(SKILLS.map(s => [s.id, 99]));
 item('max_cape', { name: 'Max cape', slot: 'cape', att: 8, str: 8, def: 14, mab: 8, ra: 8, rs: 2, value: 2277000, req: ALL99, untradeable: true, maxCape: true, icon: { k: 'cape', c: '#8a1a1a', d: '#e8e8f0', max: true }, ex: 'The cape of someone who has mastered every skill in Embervale. Has every skill cape\'s perk.' });
 item('max_hood', { name: 'Max hood', slot: 'head', def: 6, value: 1, req: ALL99, untradeable: true, icon: { k: 'hood', c: '#8a1a1a', d: '#e8e8f0' }, ex: 'A hood to match the Max cape.' });
 // ================================================================
+//  DATA 9 — Christmas event items, the Ember Pit (wave survival)
+// ================================================================
+// ---------- Christmas ----------
+item('santa_hat', { name: 'Santa hat', slot: 'head', def: 2, value: 1, untradeable: true, icon: { k: 'santahat', c: '#d0141a', d: '#ffffff' }, ex: 'Ho ho ho!' });
+item('festive_jumper', { name: 'Festive jumper', slot: 'body', def: 4, value: 1, untradeable: true, icon: { k: 'robe_top', c: '#2a7a3a', d: '#e8e8e8' }, ex: 'Knitted by Santa himself. A bit itchy.' });
+item('christmas_cracker', { name: 'Christmas cracker', value: 1, untradeable: true, icon: { k: 'cracker', c: '#d0141a', d: '#e8c040' }, ex: 'Pull it with someone nearby. Whoever gets the bigger half wins the prize!' });
+const PARTYHATS = [['red', '#d0141a'], ['yellow', '#e8d020'], ['green', '#2a9a3a'], ['blue', '#2a5ad8'], ['purple', '#8a3ac8'], ['white', '#f0f0f0']];
+PARTYHATS.forEach(([n, c]) => item(n + '_partyhat', { name: n[0].toUpperCase() + n.slice(1) + ' partyhat', slot: 'head', value: 1, untradeable: true, icon: { k: 'partyhat', c }, ex: 'A paper crown from a Christmas cracker. Priceless.' }));
+item('snowball', { name: 'Snowball', value: 0, stack: true, untradeable: true, icon: { k: 'snowball', c: '#f4f8ff' }, ex: 'Perfect for throwing at other adventurers.' });
+item('gingerbread_man', { name: 'Gingerbread man', value: 25, heal: 10, icon: { k: 'gingerbread', c: '#b8702a' }, ex: 'Run, run, as fast as you can... Heals 10 hitpoints.' });
+QITEM('stolen_present', { name: 'Stolen present', stack: true, icon: { k: 'present', c: '#d0141a', d: '#e8c040' }, ex: 'One of Santa\'s presents. The thief dropped it.' });
+QITEM('santas_sack', { name: 'Santa\'s sack', icon: { k: 'package', c: '#a8141a' }, ex: 'Santa\'s sack of presents, rescued from the goblins.' });
+QITEM('goblin_gift', { name: 'Gift for Grumbleknock', icon: { k: 'present', c: '#2a9a3a', d: '#d0141a' }, ex: 'Santa wrapped this one specially, for a lonely goblin.' });
+Object.assign(MONSTERS, {
+  snow_goblin: { name: 'Snowball goblin', lvl: 9, hp: 12, att: 8, def: 6, ab: 10, db: 0, rdb: 0, mdb: 0, max: 2, style: 'ranged', range: 5, spd: 4, size: 1, draw: 'goblin', respawn: -1, roam: 6, aggressive: true, quest: 'xmas', ex: 'He has an armful of very hard snowballs.' },
+});
+LOOT.snow_goblin = { always: [['bones', 1]], main: [[1, 'snowball', 3, 8], [1, null]] };
+
+// ---------- the Ember Pit ----------
+item('ember_cape', { name: 'Ember cape', slot: 'cape', att: 1, str: 4, def: 11, mab: 1, ra: 1, value: 1, untradeable: true, icon: { k: 'cape', c: '#e8501a', d: '#ffc21a', ember: true }, ex: 'Proof that you survived the Ember Pit and slew Infernus. Still warm.' });
+item('pet_infernus', { name: 'Infernus Jr.', pet: true, value: 0, untradeable: true, icon: { k: 'pet', c: '#ff5a1a' }, ex: 'A tiny, molten, very loyal king.' });
+Object.assign(MONSTERS, {
+  ember_bat: { name: 'Ember bat', lvl: 22, hp: 12, att: 20, def: 10, ab: 20, db: 0, rdb: 0, mdb: 0, max: 3, spd: 4, size: 1, draw: 'emberbat', respawn: -1, roam: 12, aggressive: true, pit: true, ex: 'It drains your Prayer with every bite.' },
+  magma_crawler: { name: 'Magma crawler', lvl: 45, hp: 30, att: 40, def: 30, ab: 30, db: 20, rdb: 20, mdb: 10, max: 7, spd: 4, size: 1, draw: 'crawler', respawn: -1, roam: 12, aggressive: true, pit: true, ex: 'Kill it and it splits in two.' },
+  magma_spawn: { name: 'Magma spawn', lvl: 22, hp: 12, att: 20, def: 10, ab: 20, db: 0, rdb: 0, mdb: 0, max: 3, spd: 4, size: 1, draw: 'spawnling', respawn: -1, roam: 12, aggressive: true, pit: true, ex: 'Half a magma crawler. Still angry.' },
+  lava_brute: { name: 'Lava brute', lvl: 90, hp: 70, att: 82, def: 60, ab: 60, db: 45, rdb: 40, mdb: 20, max: 14, spd: 4, size: 2, draw: 'lavabrute', respawn: -1, roam: 12, aggressive: true, pit: true, ex: 'A hulking lump of cooling lava. Hits like a landslide.' },
+  obsidian_archer: { name: 'Obsidian archer', lvl: 108, hp: 80, att: 90, def: 60, ab: 85, db: 50, rdb: 40, mdb: 30, max: 16, style: 'ranged', range: 7, spd: 4, size: 1, draw: 'obsarcher', respawn: -1, roam: 12, aggressive: true, pit: true, ex: 'Its arrows are shards of volcanic glass. Protect from Missiles!' },
+  flame_shaman: { name: 'Flame shaman', lvl: 150, hp: 120, att: 120, def: 80, ab: 100, db: 60, rdb: 50, mdb: 90, max: 20, mmax: 20, style: 'magic', range: 7, spd: 4, size: 1, draw: 'flameshaman', respawn: -1, roam: 12, aggressive: true, pit: true, ex: 'Blasts fire and heals its allies. Kill it first, and Protect from Magic.' },
+  molten_healer: { name: 'Molten healer', lvl: 108, hp: 40, att: 40, def: 30, ab: 30, db: 20, rdb: 20, mdb: 20, max: 4, spd: 4, size: 1, draw: 'healer', respawn: -1, roam: 14, aggressive: false, pit: true, ex: 'It feeds Infernus with its own magma. Attack it and it will come after you instead.' },
+  infernus: { name: 'Infernus, the Molten King', lvl: 702, hp: 300, att: 300, def: 150, ab: 150, db: 110, rdb: 110, mdb: 110, max: 55, spd: 8, size: 3, draw: 'infernus', respawn: -1, roam: 14, aggressive: true, pit: true, pitBoss: true, ex: 'The king of the Ember Pit. Watch how he moves, and pray accordingly.' },
+});
+['ember_bat', 'magma_crawler', 'magma_spawn', 'lava_brute', 'obsidian_archer', 'flame_shaman', 'molten_healer', 'infernus'].forEach(t => { LOOT[t] = { main: [[1, null]] }; });
+CLOG.push({ n: 'The Ember Pit', items: ['ember_cape', 'pet_infernus'] }, { n: 'Christmas', items: ['santa_hat', 'festive_jumper', ...PARTYHATS.map(([n]) => n + '_partyhat')] });
+['ember_cape', 'pet_infernus', 'santa_hat', 'festive_jumper', ...PARTYHATS.map(([n]) => n + '_partyhat')].forEach(id => CLOG_SET.add(id));
+// ================================================================
+//  DATA 10 — Curses, Ancient Magicks, the Sunken Vault raid
+// ================================================================
+// ---------- Curses (a second prayer book) ----------
+PRAYERS.push(
+  { id: 'c_pitem', book: 'curses', name: 'Protect Item', lvl: 50, drain: 3, grp: 'pitem', ex: 'Keep one extra item when you die' },
+  { id: 'c_sapw', book: 'curses', name: 'Sap Warrior', lvl: 50, drain: 10, grp: 'att', att: 1.1, ex: '+10% Attack' },
+  { id: 'c_sapr', book: 'curses', name: 'Sap Ranger', lvl: 52, drain: 10, grp: 'rng', rng: 1.1, ex: '+10% Ranged' },
+  { id: 'c_saps', book: 'curses', name: 'Sap Spirit', lvl: 54, drain: 10, grp: 'mag', mag: 1.1, ex: '+10% Magic' },
+  { id: 'c_dmag', book: 'curses', name: 'Deflect Magic', lvl: 65, drain: 20, grp: 'prot', prot: 'magic', deflect: true, ex: 'Blocks magic, and sometimes hits the caster back' },
+  { id: 'c_dmis', book: 'curses', name: 'Deflect Missiles', lvl: 68, drain: 20, grp: 'prot', prot: 'ranged', deflect: true, ex: 'Blocks missiles, and sometimes hits the shooter back' },
+  { id: 'c_dmel', book: 'curses', name: 'Deflect Melee', lvl: 71, drain: 20, grp: 'prot', prot: 'melee', deflect: true, ex: 'Blocks melee, and sometimes hits the attacker back' },
+  { id: 'c_leechd', book: 'curses', name: 'Leech Defence', lvl: 78, drain: 15, grp: 'def', def: 1.15, ex: '+15% Defence' },
+  { id: 'c_soul', book: 'curses', name: 'Soul Split', lvl: 92, drain: 30, grp: 'soul', soul: true, ex: 'Heals you for 20% of the damage you deal' },
+  { id: 'c_turmoil', book: 'curses', name: 'Turmoil', lvl: 95, drain: 40, grp: 'valor', att: 1.2, str: 1.25, def: 1.2, ex: '+20% Att, +25% Str, +20% Def' },
+  { id: 'c_anguish', book: 'curses', name: 'Anguish', lvl: 95, drain: 40, grp: 'rng', rng: 1.22, def: 1.15, ex: '+22% Ranged, +15% Def' },
+  { id: 'c_torment', book: 'curses', name: 'Torment', lvl: 95, drain: 40, grp: 'mag', mag: 1.22, def: 1.15, ex: '+22% Magic, +15% Def' },
+);
+
+// ---------- Ancient Magicks (a second spellbook) ----------
+const ANCIENT_SPELLS = [];
+[['Rush', [50, 52, 56, 58], [14, 15, 16, 17], [30, 31, 33, 34], [['death_rune', 1], ['chaos_rune', 2]], 0],
+ ['Burst', [62, 64, 68, 70], [18, 19, 21, 22], [36, 37, 39, 40], [['death_rune', 2], ['chaos_rune', 4]], 1],
+ ['Blitz', [74, 76, 80, 82], [23, 24, 25, 26], [42, 43, 45, 46], [['blood_rune', 2], ['death_rune', 2]], 2],
+ ['Barrage', [86, 88, 92, 94], [27, 28, 29, 30], [48, 48, 51, 52], [['blood_rune', 4], ['death_rune', 4]], 3]]
+  .forEach(([tier, lv, mx, xp, base, ti]) => {
+    [['Smoke', '#a8a8a8', [['fire_rune', 1 + ti], ['air_rune', 1 + ti]]], ['Shadow', '#7a3ac8', [['air_rune', 1 + ti], ['mind_rune', 1 + ti]]], ['Blood', '#d0141a', [['blood_rune', 1]]], ['Ice', '#9ad8ff', [['water_rune', 2 + ti]]]]
+      .forEach(([el, col, extra], ei) => {
+        const runes = base.map(r => r.slice());
+        extra.forEach(([r, n]) => { const e = runes.find(x => x[0] === r); if (e) e[1] += n; else runes.push([r, n]); });
+        const sp = { id: el.toLowerCase() + '_' + tier.toLowerCase(), name: el + ' ' + tier, lvl: lv[ei], max: mx[ei], xp: xp[ei], runes, combat: true, anc: el.toLowerCase(), tier: ti, aoe: ti % 2 === 1, el: col, ancient: true,
+          ex: { Smoke: 'Poisons the target', Shadow: 'Weakens the target\'s attacks', Blood: 'Heals you for a quarter of the damage', Ice: 'Freezes the target in place' }[el] + (ti % 2 ? '. Hits everything around the target in multi-combat areas.' : '.') };
+        ANCIENT_SPELLS.push(sp); SPELL[sp.id] = sp;
+      });
+  });
+ANCIENT_SPELLS.sort((a, b) => a.lvl - b.lvl);
+
+// ---------- quest items and quest monsters ----------
+QITEM('shadow_relic_1', { name: 'Fang relic', icon: { k: 'sigil', c: '#3a2a4a' }, ex: 'A shadow relic, taken from a werewolf.' });
+QITEM('shadow_relic_2', { name: 'Stone relic', icon: { k: 'sigil', c: '#4a4a5a' }, ex: 'A shadow relic, chipped from a rock golem.' });
+QITEM('shadow_relic_3', { name: 'Ember relic', icon: { k: 'sigil', c: '#5a1a2a' }, ex: 'A shadow relic, torn from a greater demon.' });
+QITEM('shadow_key', { name: 'Shadow key', icon: { k: 'sigil', c: '#3a2a5a' }, ex: 'Brother Morthen forged it from the three relics. It opens the Altar of Shadows.' });
+const DIAMONDS = [['smoke', 'Diamond of Smoke', '#a8a8a8'], ['shadow', 'Diamond of Shadow', '#5a2a8a'], ['blood', 'Diamond of Blood', '#c8141a'], ['ice', 'Diamond of Ice', '#9ad8ff']];
+DIAMONDS.forEach(([k, n, c]) => QITEM('diamond_' + k, { name: n, icon: { k: 'gem', c, cut: true }, ex: 'One of the four diamonds of the ancients.' }));
+Object.assign(MONSTERS, {
+  shadow_priest: { name: 'The Shadow Priest', lvl: 180, hp: 220, att: 140, def: 110, ab: 90, db: 80, rdb: 80, mdb: 120, max: 20, mmax: 24, style: 'magic', range: 7, spd: 5, size: 1, draw: 'shadowpriest', respawn: -1, roam: 6, aggressive: true, quest: 'curses', ex: 'He guards the Altar of Shadows. His spells eat away at your Prayer.' },
+  g_smoke: { name: 'Fumarax, the Smoke Wraith', lvl: 110, hp: 160, att: 100, def: 70, ab: 70, db: 50, rdb: 60, mdb: 70, max: 16, spd: 4, size: 1, draw: 'guardian', col: '#8a8a8a', respawn: -1, roam: 6, aggressive: true, quest: 'ancients', ex: 'A living cloud of choking smoke.' },
+  g_shadow: { name: 'Umbrael, the Shade', lvl: 120, hp: 170, att: 110, def: 80, ab: 80, db: 60, rdb: 60, mdb: 80, max: 17, spd: 4, size: 1, draw: 'guardian', col: '#3a1a5a', respawn: -1, roam: 6, aggressive: true, quest: 'ancients', ex: 'You can barely see it, even in daylight.' },
+  g_blood: { name: 'Sanguor, the Blood Fiend', lvl: 135, hp: 190, att: 120, def: 90, ab: 90, db: 70, rdb: 70, mdb: 70, max: 19, spd: 4, size: 1, draw: 'guardian', col: '#8a0a14', respawn: -1, roam: 6, aggressive: true, quest: 'ancients', ex: 'It heals itself with every hit.' },
+  g_ice: { name: 'Glaciera, the Frost Queen', lvl: 150, hp: 210, att: 130, def: 100, ab: 100, db: 80, rdb: 80, mdb: 90, max: 18, mmax: 22, style: 'magic', range: 7, spd: 5, size: 1, draw: 'guardian', col: '#9ad8ff', respawn: -1, roam: 6, aggressive: true, quest: 'ancients', ex: 'Her magic freezes the blood.' },
+});
+['shadow_priest', 'g_smoke', 'g_shadow', 'g_blood', 'g_ice'].forEach(t => { LOOT[t] = { always: [['ashes', 1]], main: [[1, 'coins', 2000, 6000], [1, null]] }; });
+
+// ---------- the Sunken Vault ----------
+item('tidebreaker_bow', { name: 'Tidebreaker bow', slot: 'weapon', ranged: true, twoHand: true, ra: 122, rs: 14, speed: 4, range: 9, arrowCap: 6, value: 1, untradeable: true, req: { ranged: 85 }, icon: { k: 'bow', c: '#2ac8b0' }, ex: 'A bow carved from the Sunken God\'s own coral. Its arrows hit like a wave. The best bow in the game.' });
+item('abyssal_staff', { name: 'Staff of the Depths', slot: 'weapon', staff: true, provides: 'water_rune', mab: 32, mdmg: 22, speed: 5, value: 1, untradeable: true, req: { magic: 85 }, icon: { k: 'staff', c: '#2ac8b0', d: '#1a3a5a' }, ex: 'Hums with the power of the deep. +22% magic damage, and an endless supply of water runes.' });
+item('leviathan_claws', { name: 'Leviathan claws', slot: 'weapon', att: 70, str: 64, speed: 4, value: 1, untradeable: true, req: { attack: 80 }, icon: { k: 'dagger', c: '#2ac8b0', d: '#1a5a6a' }, ex: 'Their special attack rakes four times in a row.' });
+item('depthcrusher_maul', { name: 'Depthcrusher maul', slot: 'weapon', att: 90, str: 115, speed: 6, twoHand: true, value: 1, untradeable: true, req: { strength: 85 }, icon: { k: 'hammer', c: '#1a5a6a' }, ex: 'The heaviest weapon ever forged. Its special smashes armour.' });
+[['tidecaller_hood', 'Tidecaller hood', 'head', 'wizhat', 6, 8], ['tidecaller_top', 'Tidecaller robe top', 'body', 'robe_top', 30, 35], ['tidecaller_bottom', 'Tidecaller robe bottom', 'legs', 'robe_bottom', 20, 26]]
+  .forEach(([id, n, slot, k, def, mab]) => item(id, { name: n, slot, def, mab, mdmg: 2, value: 1, untradeable: true, req: { magic: 80, defence: 65 }, icon: { k, c: '#1a5a6a', d: '#2ac8b0' }, ex: 'Robes woven from enchanted kelp. Part of the Tidecaller set.' }));
+item('pet_olmathos', { name: 'Lil\' Olmathos', pet: true, value: 0, untradeable: true, icon: { k: 'pet', c: '#2ac8b0' }, ex: 'A tiny sunken god. It wants a hug.' });
+SPECS.leviathan_claws = { name: 'Fourfold Rake', cost: 50, hits: 4, acc: 1.3, dmg: 0.75, ex: 'Four quick slashes.' };
+SPECS.depthcrusher_maul = { name: 'Tidal Crush', cost: 50, hits: 1, acc: 1.25, dmg: 1.4, drain: true, ex: 'A crushing blow that drains the target\'s Defence.' };
+SETS.push({ id: 'tidecaller', name: 'Tidecaller', need: [['head', 'tidecaller_hood'], ['body', 'tidecaller_top'], ['legs', 'tidecaller_bottom']], ex: '+10% magic damage when you wear the whole set' });
+const RAID_UNIQUES = [[20, 'tidecaller_hood'], [18, 'tidecaller_top'], [18, 'tidecaller_bottom'], [12, 'leviathan_claws'], [12, 'depthcrusher_maul'], [10, 'abyssal_staff'], [6, 'tidebreaker_bow']];
+const RAID_COMMON = [['coins', 40000, 120000], ['blood_rune', 200, 600], ['death_rune', 300, 900], ['rune_bar', 8, 20, true], ['dragon_shard', 3, 8, true], ['magic_logs', 50, 150, true], ['shark', 20, 40, true], ['uncut_dragonstone', 1, 3, true], ['prayer_potion3', 3, 6, true]];
+Object.assign(MONSTERS, {
+  drowned_guard: { name: 'Drowned guard', lvl: 115, hp: 110, att: 105, def: 85, ab: 80, db: 70, rdb: 60, mdb: 40, max: 15, spd: 4, size: 1, draw: 'drowned', respawn: -1, roam: 14, aggressive: true, raid: true, ex: 'A knight who never stopped guarding, even underwater.' },
+  tide_mage: { name: 'Tide mage', lvl: 125, hp: 90, att: 110, def: 60, ab: 100, db: 40, rdb: 40, mdb: 90, max: 16, mmax: 16, style: 'magic', range: 7, spd: 5, size: 1, draw: 'tidemage', respawn: -1, roam: 14, aggressive: true, raid: true, ex: 'Throws balls of seawater that hit like boulders. Protect from Magic.' },
+  drowned_knight: { name: 'The Drowned Knight', lvl: 320, hp: 420, att: 220, def: 160, ab: 140, db: 150, rdb: 110, mdb: 80, max: 28, spd: 5, size: 2, draw: 'drownedknight', respawn: -1, roam: 12, aggressive: true, raid: true, raidBoss: true, ex: 'When he raises his blade, the floor around him floods. Get clear!' },
+  sentinel_bow: { name: 'Coral sentinel (bow)', lvl: 260, hp: 240, att: 180, def: 120, ab: 140, db: 90, rdb: 140, mdb: 70, max: 22, style: 'ranged', range: 8, spd: 5, size: 2, draw: 'sentinel', col: '#2ac8b0', respawn: -1, roam: 0, aggressive: true, raid: true, raidBoss: true, ex: 'Kill both sentinels close together, or the fallen one rises again.' },
+  sentinel_staff: { name: 'Coral sentinel (staff)', lvl: 260, hp: 240, att: 180, def: 120, ab: 140, db: 90, rdb: 70, mdb: 140, max: 22, mmax: 22, style: 'magic', range: 8, spd: 5, size: 2, draw: 'sentinel', col: '#7a5ad8', respawn: -1, roam: 0, aggressive: true, raid: true, raidBoss: true, ex: 'Kill both sentinels close together, or the fallen one rises again.' },
+  olm_head: { name: 'Olmathos, the Sunken God', lvl: 600, hp: 800, att: 300, def: 170, ab: 160, db: 150, rdb: 130, mdb: 130, max: 40, spd: 6, size: 3, draw: 'olmhead', respawn: -1, roam: 0, aggressive: true, raid: true, raidBoss: true, olm: true, ex: 'Its hands shield it from harm. Destroy them first, and watch the glow in its eyes.' },
+  olm_lhand: { name: 'Olmathos\'s left hand', lvl: 300, hp: 300, att: 0, def: 120, ab: 0, db: 100, rdb: 100, mdb: 100, max: 0, spd: 6, size: 2, draw: 'olmhand', respawn: -1, roam: 0, aggressive: false, raid: true, raidBoss: true, olm: true, ex: 'It calls down falling crystals. Keep moving!' },
+  olm_rhand: { name: 'Olmathos\'s right hand', lvl: 300, hp: 300, att: 0, def: 120, ab: 0, db: 100, rdb: 100, mdb: 100, max: 0, spd: 6, size: 2, draw: 'olmhand', respawn: -1, roam: 0, aggressive: false, raid: true, raidBoss: true, olm: true, ex: 'It feeds the Sunken God\'s strength. Kill it to stop the healing.' },
+});
+['drowned_guard', 'tide_mage', 'drowned_knight', 'sentinel_bow', 'sentinel_staff', 'olm_head', 'olm_lhand', 'olm_rhand'].forEach(t => { LOOT[t] = { main: [[1, null]] }; });
+CLOG.push({ n: 'The Sunken Vault', items: [...RAID_UNIQUES.map(([, id]) => id), 'pet_olmathos'] });
+[...RAID_UNIQUES.map(([, id]) => id), 'pet_olmathos'].forEach(id => CLOG_SET.add(id));
+// ================================================================
 //  WORLD — tile map, objects, spawns, NPCs (deterministic)
 // ================================================================
-const W = 260, H = 270;
+const W = 260, H = 330;
 const T = { GRASS: 0, FOREST: 1, PATH: 2, WATER: 3, SAND: 4, WOOD: 5, STONE: 6, WALL: 7, ASH: 8, LAVA: 9, ROAD: 10, SWAMP: 11, BRIDGE: 12, FENCE: 13, CRYPT: 14, DEEP: 15, CLIFF: 16, ASH2: 17, SCORCH: 18, CAVE: 19, ROCKWALL: 20 };
 const BLOCKING = new Set([T.WATER, T.WALL, T.LAVA, T.FENCE, T.DEEP, T.CLIFF, T.ROCKWALL]);
 const tiles = new Uint8Array(W * H);
@@ -2081,6 +2195,143 @@ function genChests() {
 const BANK_CHESTS = [];
 genChests();
 // ================================================================
+//  WORLD 5 — Christmas in Ashby, and the Ember Pit
+// ================================================================
+Object.assign(OBJ_DEFS, {
+  xmas_tree: { type: 'deco', name: 'Christmas tree', ex: 'A fir tree covered in lights and baubles.', w: 1, h: 1 },
+  snow_pile: { type: 'qobj', q: 'snow', qopt: 'Gather', name: 'Pile of snow', ex: 'Fresh, packable snow.' },
+  lost_present: { type: 'qobj', q: 'present', qopt: 'Search', name: 'Snowy mound', ex: 'Something colourful is poking out of the snow.' },
+  pit_entrance: { type: 'qobj', q: 'pit', qopt: 'Enter', name: 'The Ember Pit', w: 2, h: 2, ex: 'A roaring hole in the cavern floor. Waves of fire creatures wait below.' },
+  pit_exit: { type: 'qobj', q: 'pitexit', qopt: 'Leave', name: 'Rope out', ex: 'Climb out and give up the challenge.' },
+});
+function genEvents() {
+  // ---- Santa and his tree in Ashby square ----
+  npcAt({ id: 'santa', name: 'Santa Claus', x: 104, y: 128, talk: 'santa', roam: 2, look: { top: '#c8141a', legs: '#c8141a', hair: '#f4f4f4', hat: '#c8141a', robe: true, skin: '#f0c8a8' }, ex: 'A jolly man in a red suit. He seems a bit stressed.' });
+  QLOC.santa = [npcDefs[npcDefs.length - 1].x, npcDefs[npcDefs.length - 1].y];
+  placeNear('xmas_tree', 107, 126, {});
+  [[95, 126], [110, 134], [92, 136], [114, 122]].forEach(([x, y]) => placeNear('snow_pile', x, y, {}));
+  // ---- the thief's trail: five presents dropped on the way to the goblin village ----
+  QLOC.presents = [];
+  [[113, 121], [121, 127], [128, 123], [135, 127], [140, 121]].forEach(([x, y], i) => { const o = placeNear('lost_present', x, y, {}); o.pidx = i; QLOC.presents.push([o.x, o.y]); });
+  npcAt({ id: 'grumble', name: 'Grumbleknock', x: 141, y: 129, talk: 'grumble', roam: 1, look: { skin: '#6a9a3a', top: '#5a3a1a', legs: '#3a2a1a', hair: '#2a3a1a', ears: true, hat: '#c8141a' }, ex: 'A grumpy little goblin with a stolen Santa hat.' });
+  QLOC.grumble = [npcDefs[npcDefs.length - 1].x, npcDefs[npcDefs.length - 1].y];
+  // ---- the Ember Pit, a sealed arena beside the Emberdeep Cavern ----
+  const cx = 109, cy = 224;
+  for (let y = cy - 9; y <= cy + 9; y++) for (let x = cx - 9; x <= cx + 9; x++) {
+    const d = Math.hypot(x - cx, y - cy);
+    if (d <= 7.2) setT(x, y, T.SCORCH); else if (d <= 8.4) setT(x, y, T.LAVA);
+  }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.4, x = Math.round(cx + Math.cos(a) * 5.5), y = Math.round(cy + Math.sin(a) * 5.5); if (Math.hypot(x - cx, y - cy - 6) > 2) setT(x, y, T.LAVA); }
+  addObj('pit_exit', cx, cy + 7, {});
+  const ent = placeNear('pit_entrance', 17, 225, {});
+  PIT.out = freeTileNear(ent.x, ent.y + 2, 3);
+  QLOC.pit = [ent.x, ent.y];
+  npcAt({ id: 'ignar', name: 'Pitmaster Ignar', x: ent.x + 3, y: ent.y + 1, talk: 'ignar', roam: 1, look: { skin: '#3a2a2a', top: '#7a1e0a', legs: '#2a1a14', hair: '#ff7a1a', eye: '#ffb21a' }, ex: 'Keeper of the Ember Pit. His beard smoulders.' });
+}
+const PIT = { c: [109, 224], r: 7, out: [19, 227] };
+AREAS.unshift({ n: 'The Ember Pit', r: [99, 214, 120, 235], cave: true });
+genEvents();
+// ================================================================
+//  WORLD 6 — the Champion's Retreat: a boss hub you can teleport to
+// ================================================================
+Object.assign(OBJ_DEFS, {
+  war_altar: { type: 'qobj', q: 'waraltar', qopt: 'Pray-at', name: 'Altar of War', w: 2, h: 1, ex: 'Restores your Prayer, Hitpoints, run energy and special attack.' },
+  war_fire: { type: 'qobj', q: 'warfire', qopt: 'Warm-hands', name: 'Campfire', ex: 'Warm your hands for a 10% combat XP boost for 15 minutes.' },
+  boss_portal: { type: 'qobj', q: 'portal', qopt: 'Enter', name: 'Portal', ex: 'A shimmering portal.' },
+  retreat_banner: { type: 'deco', name: 'Champion\'s banner', ex: 'Woven with the names of great champions.' },
+});
+const RETREAT = { c: [118, 186], r: [100, 162, 137, 208], land: [118, 195] };
+const inRetreat = (x, y) => x >= RETREAT.r[0] && x <= RETREAT.r[2] && y >= RETREAT.r[1] && y <= RETREAT.r[3];
+function genRetreat() {
+  const [cx, cy] = RETREAT.c;
+  rect(100, 162, 137, 208, T.DEEP);
+  for (let y = cy - 18; y <= cy + 18; y++) for (let x = cx - 18; x <= cx + 18; x++) {
+    const d = Math.hypot((x - cx) * 0.95, y - cy) + (fbm(x * 0.3, y * 0.3, 111) - 0.5) * 1.6;
+    if (!inRetreat(x, y)) continue;
+    if (d < 14) setT(x, y, T.GRASS); else if (d < 15.5) setT(x, y, T.SAND); else if (d < 17) setT(x, y, T.WATER);
+  }
+  rect(cx - 7, cy - 7, cx + 7, cy + 5, T.STONE);
+  rect(cx - 1, cy + 5, cx + 1, cy + 12, T.ROAD);
+  addObj('war_altar', cx - 1, cy - 6, {});
+  addObj('bank_chest', cx - 5, cy - 3, {}); addObj('bank_chest', cx + 5, cy - 3, {});
+  addObj('war_fire', cx, cy + 1, {});
+  [[-7, -7], [7, -7], [-7, 5], [7, 5]].forEach(([dx, dy]) => addObj('retreat_banner', cx + dx, cy + dy, {}));
+  // boss portals in an arc along the north of the island
+  RETREAT.portals = [
+    ['Gorrak\'s camp', [151, 122], null, '#7ac83a'],
+    ['The Gravebarrows', QLOC.osric, null, '#9ab0a8'],
+    ['The Warlords\' Halls', [190, 174], 'pact', '#d8a83a'],
+    ['The Dark Pit', [QLOC.barrier[0] + 3, QLOC.barrier[1]], 'dark', '#6a3ac8'],
+    ['The Ember Pit', PIT.out, null, '#ff6a1a'],
+    ['Frostfang Depths', CAVE_LINKS.frost.under, null, '#8ad0f0'],
+    ['Slayer Caves', [223, 86], null, '#c83a3a'],
+  ];
+  RETREAT.portals.forEach(([label, dest, req, col], i) => {
+    const x = cx + [-9, -6, -3, 0, 3, 6, 9][i], y = cy - 10 + [2, 1, 0, -1, 0, 1, 2][i];
+    clearObjs(x, y, x, y);
+    addObj('boss_portal', x, y, { label, dest, req, col });
+  });
+  // exits on the south shore
+  addObj('boss_portal', cx - 4, cy + 10, { label: 'Ashby', dest: [100, 132], col: '#3ab0ff' });
+  addObj('boss_portal', cx + 4, cy + 10, { label: 'Back where I was', dest: 'back', col: '#e8e8e8' });
+  spawn('combat_dummy', cx - 10, cy + 3, 1, 0); spawn('combat_dummy', cx - 11, cy + 6, 1, 0); spawn('combat_dummy', cx + 10, cy + 4, 1, 0);
+  [[cx - 12, cy - 4], [cx + 12, cy - 5], [cx - 9, cy + 10], [cx + 10, cy + 10], [cx + 13, cy + 1]].forEach(([x, y]) => placeNear('oak', x, y, {}));
+}
+AREAS.unshift({ n: 'The Champion\'s Retreat', r: RETREAT.r });
+MONSTERS.combat_dummy = { name: 'Combat dummy', lvl: 1, hp: 10000, att: 0, def: 0, ab: 0, db: 0, rdb: 0, mdb: 0, max: 0, spd: 4, size: 1, draw: 'dummy', respawn: 1, roam: 0, aggressive: false, dummy: true, ex: 'Hit it to test your damage. It never falls, and gives no XP.' };
+LOOT.combat_dummy = { main: [[1, null]] };
+genRetreat();
+// ================================================================
+//  WORLD 7 — the Sunken Vault (raid), Temple of Shadows, Ancient Obelisk
+// ================================================================
+Object.assign(OBJ_DEFS, {
+  raid_crystal: { type: 'qobj', q: 'crystal', qopt: 'Touch', name: 'Resonant crystal', ex: 'It hums when it lights up.' },
+  raid_chest: { type: 'qobj', q: 'raidchest', qopt: 'Open', name: 'Ancient chest', w: 2, h: 1, ex: 'The treasure of the Sunken Vault.' },
+  raid_exit: { type: 'qobj', q: 'raidexit', qopt: 'Leave', name: 'Way out', ex: 'Leave the Sunken Vault.' },
+  raid_pillar: { type: 'deco', name: 'Sunken pillar', ex: 'Covered in barnacles and old carvings.' },
+  shadow_altar: { type: 'qobj', q: 'shadowaltar', qopt: 'Pray-at', name: 'Altar of Shadows', w: 2, h: 1, ex: 'A black altar, cold to the touch.' },
+  ancient_obelisk: { type: 'qobj', q: 'obelisk', qopt: 'Inspect', name: 'Ancient obelisk', ex: 'Four empty sockets are carved into its sides.' },
+});
+const RAID = {
+  rooms: [
+    { n: 'The Flooded Hall', r: [6, 290, 30, 312], door: 34 },
+    { n: 'The Crystal Locks', r: [38, 292, 56, 310], door: 60 },
+    { n: 'The Drowned Knight', c: [78, 301], rad: 10, r: [67, 290, 89, 312], door: 92 },
+    { n: 'The Twin Sentinels', r: [96, 290, 122, 312], door: 126 },
+    { n: 'Olmathos', r: [130, 284, 176, 318], door: 180 },
+    { n: 'The Treasure Room', r: [184, 294, 198, 308] },
+  ],
+  start: [10, 301], doorY: [300, 302],
+  crystals: [[42, 296], [52, 296], [42, 306], [52, 306]],
+  chest: [190, 298], exit: [191, 306],
+};
+const inRaid = (x, y) => y >= 272 && y <= 329;
+function setDoor(x, open) { for (let y = RAID.doorY[0]; y <= RAID.doorY[1]; y++) setT(x, y, open ? T.STONE : T.WALL); }
+function genRaid() {
+  rect(2, 272, 257, 329, T.ROCKWALL);
+  RAID.rooms.forEach((rm, i) => {
+    if (rm.c) { for (let y = rm.r[1]; y <= rm.r[3]; y++) for (let x = rm.r[0]; x <= rm.r[2]; x++) if (Math.hypot(x - rm.c[0], y - rm.c[1]) <= rm.rad + 0.4) setT(x, y, T.STONE); }
+    else rect(rm.r[0], rm.r[1], rm.r[2], rm.r[3], T.STONE);
+    if (rm.door) { const nx = RAID.rooms[i + 1].r[0]; for (let x = rm.r[2] + 1; x < nx; x++) for (let y = RAID.doorY[0]; y <= RAID.doorY[1]; y++) setT(x, y, T.STONE); setDoor(rm.door, false); }
+  });
+  // decoration: pillars in the halls
+  [[10, 293], [26, 293], [10, 309], [26, 309], [100, 293], [118, 293], [100, 309], [118, 309], [134, 290], [172, 290], [134, 314], [172, 314]].forEach(([x, y]) => addObj('raid_pillar', x, y, {}));
+  RAID.crystals.forEach(([x, y], i) => addObj('raid_crystal', x, y, { ci: i }));
+  addObj('raid_chest', RAID.chest[0], RAID.chest[1], {});
+  addObj('raid_exit', RAID.exit[0], RAID.exit[1], {});
+  addObj('bank_chest', 187, 303, {});
+  // the raid portal at the Champion's Retreat
+  placeNear('boss_portal', RETREAT.c[0] + 12, RETREAT.c[1] - 2, { label: 'The Sunken Vault', dest: 'raid', col: '#2ac8b0' });
+  // Temple of Shadows in the Old Ruins, and the Ancient obelisk by Velis's tower
+  const alt = placeNear('shadow_altar', 160, 61, {}); QLOC.shadowAltar = [alt.x, alt.y];
+  npcAt({ id: 'morthen', name: 'Brother Morthen', x: alt.x - 2, y: alt.y + 3, talk: 'morthen', roam: 2, look: { top: '#1e1a2a', legs: '#1a1622', hair: '#5a5a5a', robe: true, hat: '#120e1a' }, ex: 'A monk who studies forbidden prayers.' });
+  QLOC.morthen = [npcDefs[npcDefs.length - 1].x, npcDefs[npcDefs.length - 1].y];
+  const ob = placeNear('ancient_obelisk', 116, 92, {}); QLOC.obelisk = [ob.x, ob.y];
+  QLOC.guardians = { smoke: [84, 240], shadow: [40, 72], blood: [222, 32], ice: [168, 234] };
+}
+AREAS.unshift({ n: 'The Sunken Vault', r: [2, 272, 257, 329], cave: true });
+genRaid();
+// ================================================================
 //  ENGINE — state, ticks, movement, pathfinding, skills, combat
 // ================================================================
 const TICK = 600;
@@ -2125,6 +2376,7 @@ function combatLevel(p) {
 const totalLevel = () => SKILLS.reduce((a, s) => a + lvl(s.id), 0);
 function addXp(skill, amt) {
   if (amt <= 0) return;
+  if (P.fireUntil > tick && COMBAT_SKILLS.includes(skill)) amt *= 1.1;
   const before = lvl(skill);
   amt *= P.xpRate;
   P.xp[skill] = Math.min(200000000, P.xp[skill] + amt);
@@ -2245,10 +2497,11 @@ const praying = prot => P.prayers.some(id => { const p = PRAYERS.find(x => x.id 
 function togglePrayer(id) {
   const p = PRAYERS.find(x => x.id === id);
   if (P.prayers.includes(id)) { P.prayers = P.prayers.filter(x => x !== id); hooks.refresh(); return; }
+  if ((p.book || 'normal') !== prayerBook()) return;
   if (lvl('prayer') < p.lvl) { say('You need a Prayer level of ' + p.lvl + ' to use ' + p.name + '.'); return; }
   if (p.quest && !(P.quests[p.quest] >= 99)) { say('You must complete the quest "Rest for the Restless" to use Valor.'); return; }
   if (P.pray < 1) { say('You have run out of Prayer points, you can recharge at an altar.'); return; }
-  const clash = { def: ['def', 'valor'], str: ['str', 'valor', 'rng', 'mag'], att: ['att', 'valor', 'rng', 'mag'], rng: ['rng', 'att', 'str', 'mag', 'valor'], mag: ['mag', 'att', 'str', 'rng', 'valor'], prot: ['prot'], valor: ['def', 'str', 'att', 'rng', 'mag', 'valor'] }[p.grp];
+  const clash = { def: ['def', 'valor'], str: ['str', 'valor', 'rng', 'mag'], att: ['att', 'valor', 'rng', 'mag'], rng: ['rng', 'att', 'str', 'mag', 'valor'], mag: ['mag', 'att', 'str', 'rng', 'valor'], prot: ['prot'], valor: ['def', 'str', 'att', 'rng', 'mag', 'valor'] }[p.grp] || [p.grp];
   P.prayers = P.prayers.filter(x => !clash.includes(PRAYERS.find(q => q.id === x).grp));
   P.prayers.push(id);
   hooks.refresh();
@@ -2457,6 +2710,9 @@ function gameTick() {
   botsTick();
   duelTick();
   questTick();
+  pitTick();
+  raidTick();
+  questTick2();
   npcTick();
   objectTick();
   markerTick();
@@ -2807,7 +3063,7 @@ function playerRolls(m, mode, spell) {
     return { aRoll: eff * (b.ra + 64), dRoll: (defLvl + 9) * ((d.rdb != null ? d.rdb : d.db) + 64), max: Math.floor(0.5 + eff * (b.rs + 64) / 640) };
   }
   const eff = Math.floor(elvl('magic') * prayMult('mag')) + 8;
-  return { aRoll: eff * (b.mab + 64), dRoll: (Math.floor(defLvl * 0.9) + 9) * ((d.mdb != null ? d.mdb : d.db) + 64), max: Math.floor(spell.max * (1 + b.mdmg / 100)) };
+  return { aRoll: eff * (b.mab + 64), dRoll: (Math.floor(defLvl * 0.9) + 9) * ((d.mdb != null ? d.mdb : d.db) + 64), max: Math.floor(spell.max * (1 + b.mdmg / 100) * (activeSets().includes('tidecaller') ? 1.1 : 1)) };
 }
 function displayMaxHit() {
   const mode = combatMode();
@@ -2885,16 +3141,21 @@ function attackOnce(m, mode, spell, accM, dmgM, opts) {
   }
   if (mode === 'magic') { if (!opts.free) removeRunes(spell); projectile(P, m, spell.el, 'orb'); }
   sfx(mode === 'melee' ? (hit ? 'hit' : 'swing') : mode === 'ranged' ? 'bow' : 'spell');
+  if (dmg > 0 && m.type === 'olm_head' && olmShielded()) { dmg = 0; if (!(m.shieldMsg > tick)) { say('Olmathos\'s hands shield it! Destroy the hands first.', '#f84'); m.shieldMsg = tick + 8; } }
   if (dmg > 0) { dmg = Math.min(dmg, m.hp); m.hp -= dmg; }
+  if (mode === 'magic' && spell && spell.anc) ancientHit(m, spell, dmg, opts);
   if (dmg > 0 && bset === 'veyra' && mode === 'melee' && rand() < 0.25) { P.hp = Math.min(lvl('hitpoints'), P.hp + dmg); particlesAt(P.x + 0.5, P.y, '#f44', 10, 2); }
   if (dmg > 0 && bset === 'torvald' && mode === 'melee' && rand() < 0.25) m.defDrain = Math.min(Math.floor(m.def.def * 0.3), (m.defDrain || 0) + Math.max(1, Math.floor(m.def.def * 0.05)));
   if (dmg > 0 && bset === 'kael' && mode === 'ranged' && rand() < 0.25 && m.hp > 0) { const x2 = Math.min(m.hp, Math.floor(dmg * 0.5)); if (x2 > 0) { m.hp -= x2; splat(m, x2, 'hit', 450); } }
   if (dmg > 0 && wep() && wep().legendary && rand() < 0.15 && m.hp > 0) { const l = Math.min(m.hp, ri(5, 15)); m.hp -= l; splat(m, l, 'hit', 520); setTimeout(() => particlesAt(m.x + m.w / 2, m.y + m.h / 2, '#9ad8ff', 16, 3), 500); }
   const dealt = Math.max(0, dmg);
-  if (mode === 'melee') addXp(P.style === 'accurate' ? 'attack' : P.style === 'aggressive' ? 'strength' : 'defence', dealt * 4);
+  if (m.def.dummy) { /* training dummies give no XP */ }
+  else if (mode === 'melee') addXp(P.style === 'accurate' ? 'attack' : P.style === 'aggressive' ? 'strength' : 'defence', dealt * 4);
   else if (mode === 'ranged') { if (P.rstyle === 'longrange') { addXp('ranged', dealt * 2); addXp('defence', dealt * 2); } else addXp('ranged', dealt * 4); }
   else addXp('magic', spell.xp + dealt * 2);
-  if (dealt > 0) addXp('hitpoints', dealt * 1.33);
+  if (dealt > 0 && !m.def.dummy) addXp('hitpoints', dealt * 1.33);
+  if (dealt > 0 && P.prayers.includes('c_soul')) P.hp = Math.min(lvl('hitpoints'), P.hp + Math.max(1, Math.floor(dealt * 0.2)));
+  if (dealt > 0 && P.raid && m.raidRun) P.raid.pts += dealt;
   splat(m, dealt, dmg > 0 ? 'hit' : 'miss', mode === 'melee' ? 0 : 320);
   if (mode === 'magic' && dmg < 0) setTimeout(() => particlesAt(m.x + m.w / 2, m.y + m.h / 2, '#8af', 10, 2), 320);
   if (m.hp <= 0) killMonster(m);
@@ -2919,7 +3180,7 @@ function doSpec(m, spec, mode, spell) {
   if (spec.prayer) P.pray = Math.min(lvl('prayer'), P.pray + total * spec.prayer);
   if (spec.energy) P.energy = Math.min(100, P.energy + spec.energy);
   if (spec.burn && !m.dead) { m.burn = { until: tick + spec.burn }; say('The ' + m.def.name + ' is set alight!', '#fa4'); }
-  if (spec.drain && !m.dead) { const before = m.defDrain || 0; m.defDrain = Math.min(m.def.def - 1, before + total); say('Soul Storm drains ' + (m.defDrain - before) + ' Defence from the ' + m.def.name + '.', '#c8f'); }
+  if (spec.drain && !m.dead) { const before = m.defDrain || 0; m.defDrain = Math.min(m.def.def - 1, before + total); say(spec.name + ' drains ' + (m.defDrain - before) + ' Defence from the ' + m.def.name + '.', '#c8f'); }
 }
 function doTeleport(sp) {
   const [x, y] = freeSpot(sp.tele[0], sp.tele[1], 2);
@@ -2932,6 +3193,7 @@ function doTeleport(sp) {
   hooks.refresh();
 }
 function castUtility(sp) {
+  if (sp.retreat) return castRetreat();
   if (lvl('magic') < sp.lvl) return say('You need a Magic level of ' + sp.lvl + ' to cast ' + sp.name + '.');
   if (!hasRunes(sp)) return say('You do not have enough runes to cast this spell.');
   if (P.dead) return;
@@ -2939,7 +3201,7 @@ function castUtility(sp) {
     if (P.y < 30) return say('A magical force stops you from teleporting.');
     clearActions(); P.path = [];
     if (sp.channel) { P.tele = { sp, at: tick + sp.channel, x: P.x, y: P.y, start: tick }; say('You begin channelling the teleport...'); return; }
-    if (P.y > 160 || P.duel) return say('You can\'t teleport from here.');
+    if (noTeleHere()) return say('You can\'t teleport from here.');
     removeRunes(sp); doTeleport(sp); diaryEv('tele', sp.id);
   }
 }
@@ -2981,7 +3243,7 @@ function monsterSwing(m, style) {
   if (style === 'fire') return dragonfire(m);
   const b = bonuses();
   const effDef = Math.floor(elvl('defence') * prayMult('def')) + (P.style === 'defensive' ? 3 : 0) + 8;
-  const aRoll = (d.att + 9) * (d.ab + 64);
+  const aRoll = (d.att + 9) * (d.ab + 64) * (m.weakUntil > tick ? 0.85 : 1);
   let dRoll = effDef * (b.def + 64);
   if (style === 'magic') dRoll = (Math.floor(0.3 * elvl('defence') * prayMult('def') + 0.7 * elvl('magic') * prayMult('mag')) + 8) * (Math.max(-60, b.mab + Math.floor(b.def * 0.15)) + 64);
   const hit = aRoll > dRoll ? 1 - (dRoll + 2) / (2 * (aRoll + 1)) : aRoll / (2 * (dRoll + 1));
@@ -2993,6 +3255,8 @@ function monsterSwing(m, style) {
   if (dmg > 0 && praying(style)) dmg = d.boss ? Math.floor(dmg * 0.4) : 0;
   if (dmg > 0 && style === 'magic' && activeSets().includes('lich')) dmg = Math.floor(dmg * 0.8);
   hurtPlayer(dmg, m, style === 'magic' || style === 'ranged' ? 3 : 0);
+  if (dmg === 0 || praying(style)) deflectHit(m, style);
+  if (m.type === 'ember_bat' && dmg >= 0 && P.pray > 0) { P.pray = Math.max(0, P.pray - ri(1, 3)); }
   if (style === 'magic' && (m.type === 'lich' || m.type === 'sylith') && dmg > 0 && rand() < 0.33 && P.pray > 0) { P.pray = Math.max(0, P.pray - 5); say((m.type === 'lich' ? 'Malzareth' : 'Sylith') + '\'s spell drains your Prayer!', '#c8f'); }
 }
 function dragonfire(m) {
@@ -3036,6 +3300,8 @@ function monsterAggroOk(m) {
   if (P.dead) return false;
   const d = m.def;
   if (!d.aggressive) return false;
+  if (d.pit) return !!P.pit && distRect(P.x, P.y, m) <= 20;
+  if (d.raid) return !!P.raid && distRect(P.x, P.y, m) <= 12;
   const multi = isMulti(m.sy), hostile = isWild(m.sy) || (m.sy > 160 && m.sy < 210);
   // in the Wilds, creatures leave alone anyone with a higher combat level than their own
   if (isWild(m.sy) && !d.boss && combatLevel() > d.lvl) return false;
@@ -3091,6 +3357,9 @@ function monsterTick(m) {
     }
   }
   if (d.boss) bossTick(m);
+  if (d.dummy) { dummyTick(m); return; }
+  if (m.raidRun && raidMonsterTick(m)) return;
+  if (d.pit && pitMonsterTick(m)) return;
   if (m.flying) return;
   if (m.stunUntil && tick < m.stunUntil) return;
   // aggro
@@ -3122,6 +3391,7 @@ function monsterTick(m) {
       if (d.mmax) style = m.nextStyle || (rand() < 0.5 ? 'magic' : 'melee');
       m.nextStyle = null;
       if (d.general && generalSwing(m)) return;
+      if (m.raidRun && raidSwing(m)) return;
       if (d.boss && m.type === 'gorrak' && rand() < 0.18) { m.slamAt = tick + 2; overhead(m, 'Gorrak raises his cleaver high!', 3, '#f84'); return; }
       monsterSwing(m, style);
     }
@@ -3180,8 +3450,8 @@ function markerTick() {
   for (let i = markers.length - 1; i >= 0; i--) {
     const k = markers[i];
     if (tick >= k.land) {
-      particlesAt(k.x + 0.5, k.y + 0.5, '#f84', 10, 3);
-      if (!P.dead && P.x === k.x && P.y === k.y) { say('A falling fireball scorches you!', '#f53'); hurtPlayer(ri(18, 30), null); }
+      particlesAt(k.x + 0.5, k.y + 0.5, k.raid ? '#4ac8e8' : '#f84', 10, 3);
+      if (!P.dead && P.x === k.x && P.y === k.y && !k.nodmg) { say(k.raid === 'crystal' ? 'A falling crystal shatters on you!' : 'A falling fireball scorches you!', '#f53'); hurtPlayer(ri(18, 30), null); }
       markers.splice(i, 1);
     }
   }
@@ -3282,6 +3552,9 @@ function completeQuest(id, rewards) {
 // ---------- death ----------
 function playerDie(killer) {
   if (P.duel) { duelEnd(false); return; }
+  if (P.pit) { pitEnd(false, 'died'); return; }
+  if (P.raid) { raidDeath(); return; }
+  P.pitemAtDeath = P.prayers.includes('c_pitem');
   P.dead = true; P.deathAt = tick + 4; P.path = []; P.target = null; P.skill = null; P.intent = null; P.prayers = [];
   monsters.forEach(m => { if (m.target === P) { m.target = null; m.returning = true; } });
   say('Oh dear, you are dead!', '#f33');
@@ -3294,7 +3567,7 @@ function respawnPlayer() {
   P.inv.forEach((x, i) => { if (x) all.push({ src: 'inv', i, x }); });
   for (const k in P.eq) if (P.eq[k]) all.push({ src: 'eq', i: k, x: P.eq[k] });
   const units = all.filter(a => !isStack(a.x.id, a.x.noted)).sort((a, b) => ITEMS[b.x.id].value - ITEMS[a.x.id].value);
-  const keep = new Set(units.slice(0, 3));
+  const keep = new Set(units.slice(0, 3 + (P.pitemAtDeath ? 1 : 0)));
   const dx = P.x, dy = P.y;
   let lost = 0;
   all.forEach(a => {
@@ -3739,7 +4012,7 @@ function makeBot(role, x, y, lvBase) {
   for (const s in lv) b.xp[s] = XP_TABLE[lv[s]] + ri(0, 50);
   b.look = { skin: pick(SKIN), hair: pick(HAIR), top: pick(CLOTH), legs: pick(CLOTH), female: rand() < 0.35 };
   b.style = 'melee';
-  if (role === 'pk' || role === 'fight' || role === 'dueler') {
+  if (role === 'pk' || role === 'fight' || role === 'dueler' || role === 'raider') {
     const t = tierFor(Math.max(lv.attack, lv.defence));
     b.tier = t; b.food = role === 'pk' ? ri(6, 14) : ri(8, 15);
     b.style = role !== 'fight' ? (rand() < 0.6 ? 'melee' : rand() < 0.5 ? 'ranged' : 'magic') : 'melee';
@@ -3834,7 +4107,7 @@ function botsTick() {
     if (b.eatTimer > 0) b.eatTimer--;
     if (tick >= b.chatAt) { b.chatAt = tick + ri(60, 260) * (b.role === 'social' ? 0.4 : 1); if (rand() < 0.7 && b.role !== 'pk') botChat(b, pick(rand() < 0.5 ? BOT_LINES.any : BOT_LINES[b.role])); }
     if (tick % 100 === 0 && b.hp < b.maxhp) b.hp++;
-    try { ({ wc: botSkill, mine: botSkill, fish: botSkill, fight: botFight, social: botSocial, pk: botPk, dueler: botDuel })[b.role](b); } catch (e) { b.state = 'pick'; b.path = []; }
+    try { ({ wc: botSkill, mine: botSkill, fish: botSkill, fight: botFight, social: botSocial, pk: botPk, dueler: botDuel, raider: raiderTick })[b.role](b); } catch (e) { b.state = 'pick'; b.path = []; }
   }
 }
 function botLevel(b, skill, xp) {
@@ -4386,7 +4659,7 @@ QUESTS.push(
     stepAt: { 1: QLOC.grakk, 2: QLOC.doran },
   },
 );
-const QP_MAX = QUESTS.reduce((a, q) => a + q.qp, 0);
+let QP_MAX = QUESTS.reduce((a, q) => a + q.qp, 0);
 QUESTS.find(q => q.id === 'lich').unlockLine = 'The Valor prayer';
 
 // ---------- helpers ----------
@@ -4404,10 +4677,14 @@ function questMissing(q) {
   return miss;
 }
 const allQuestsDone = () => QUESTS.every(q => qDone(q.id));
-function initExtras3(p) { p.qdata = Object.assign({ darkKills: 0 }, p.qdata || {}); upgradeCapes(p); return p; }
+function initExtras3(p) { p.qdata = Object.assign({ darkKills: 0 }, p.qdata || {}); upgradeCapes(p); return initExtras4(p); }
 
 // ---------- kills, ticking, quest objects ----------
 function questKill2(m) {
+  if (m.pitRun) pitKill(m);
+  questKill3(m);
+  if (m.raidRun) raidKill(m);
+  if (m.type === 'snow_goblin' && qStage('xmas') === 2 && !snowGoblinsAlive()) { giveItem('santas_sack'); overhead(npcs.find(n => n.def.id === 'grumble') || P, 'Alright, alright! Take the stupid sack!', 4, '#ff0'); qSet('xmas', 3, 'Grumbleknock gives up Santa\'s sack. Take it and the presents back to Santa.'); }
   if (m.type === 'restless_spirit' && qStage('grave') === 2) { if (invHas('holy_water')) invRemove('holy_water', 1); qSet('grave', 3, 'The spirit fades away, finally at peace. Return to Gravekeeper Osric.'); }
   if (m.type === 'grakk' && qStage('pact') === 1) {
     if (invAdd('war_sigil', 1)) dropGround('war_sigil', 1, m.x, m.y, false, 600);
@@ -4441,6 +4718,7 @@ function questObj(o, opt, useItem) {
   }
   if (d.type === 'mound' && o.tomb && useItem === 'holy_water') { pourHolyWater(o); return true; }
   if (d.type !== 'qobj') return false;
+  if (eventObj(o, opt, useItem)) return true;
   const st = qStage;
   switch (d.q) {
     case 'link': teleportTo(o.to[0], o.to[1]); say(o.msg, '#c8f'); sfx('dig'); return true;
@@ -4530,7 +4808,7 @@ function capeMilestone(skill) {
 function canCapeTele() {
   if (P.dead) return false;
   if (P.y < 30) { say('A magical force stops you from teleporting.'); return false; }
-  if (P.y > 160 || P.duel) { say('You can\'t teleport from here.'); return false; }
+  if (noTeleHere()) { say('You can\'t teleport from here.'); return false; }
   return true;
 }
 function capeTeleport(skill) {
@@ -4575,6 +4853,611 @@ function capeEmote() {
   const n = c.maxCape ? SKILLS.length : 6;
   for (let k = 0; k < n; k++) setTimeout(() => burst(k), k * (c.maxCape ? 150 : 450));
 }
+// ================================================================
+//  EVENTS — Christmas in Ashby, and the Ember Pit wave challenge
+// ================================================================
+const XMAS_SEASON = (() => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 10); })();
+let snowOn = (() => { try { return localStorage.getItem('embervale_snow') !== 'off'; } catch (e) { return true; } })();
+function setSnow(on) { snowOn = on; try { localStorage.setItem('embervale_snow', on ? 'on' : 'off'); } catch (e) {} }
+const todayKey = () => new Date().toISOString().slice(0, 10);
+
+QUESTS.push({
+  id: 'xmas', name: 'Snowfall in Ashby', npc: 'Santa Claus', where: 'the town square in Ashby', at: QLOC.santa, qp: 1, diff: 'Novice', reqs: {}, rec: 'Combat 10 or higher', holiday: true,
+  unlocks: 'Santa gives you a Christmas cracker every day of the holidays (1 December to 10 January).', unlockLine: 'A daily Christmas cracker from Santa during the holidays',
+  rewards: ['1 Quest point', 'Santa hat', 'Festive jumper', '3 Christmas crackers', '5 gingerbread men'],
+  steps: {
+    1: d => 'A goblin thief stole Santa\'s sack and dropped presents as he ran east towards the goblin village. Search the snowy mounds along the way.' + (d ? '' : ' Presents found: ' + Math.min(5, P.qdata.presents.length) + ' of 5.'),
+    2: 'The trail ends at Grumbleknock, a goblin sulking at the edge of the goblin village east of Ashby. Get Santa\'s sack back from him.',
+    3: 'Bring the five presents and Santa\'s sack back to Santa in Ashby square.',
+    4: d => 'Santa wrapped a gift for Grumbleknock. Give it to him at the edge of the goblin village.' + (d || invHas('goblin_gift') ? '' : ' <b>I lost the gift: Santa will wrap another.</b>'),
+  },
+  stepAt: { 1: QLOC.presents[0], 2: QLOC.grumble, 3: QLOC.santa, 4: QLOC.grumble },
+});
+
+QP_MAX = QUESTS.reduce((a, q) => a + q.qp, 0);
+
+// ---------- Christmas objects, crackers and snowballs ----------
+function eventObj(o, opt, useItem) {
+  const q = o.def.q;
+  if (q === 'snow') {
+    if (invFree() < 1 && !invHas('snowball')) return say('Your pack is too full to carry snowballs.'), true;
+    invAdd('snowball', 5); say('You pack together 5 snowballs.'); sfx('pick'); hooks.refresh(); return true;
+  }
+  if (q === 'present') {
+    if (qStage('xmas') !== 1) return say(qDone('xmas') ? 'Just snow now. All the presents are back with Santa.' : 'There\'s something colourful under the snow. Maybe Santa knows about it.'), true;
+    if (P.qdata.presents.includes(o.pidx)) return say('You\'ve already found the present here.'), true;
+    if (invAdd('stolen_present', 1)) return say('Your pack is full.'), true;
+    P.qdata.presents.push(o.pidx);
+    particlesAt(o.x + 0.5, o.y + 0.3, '#fff', 14, 2); sfx('pick');
+    if (P.qdata.presents.length >= 5) qSet('xmas', 2, 'That\'s all five presents! The footprints lead to the goblin village...');
+    else say('You find one of Santa\'s presents! (' + P.qdata.presents.length + ' of 5)', '#0ff');
+    return true;
+  }
+  if (retreatObj(o)) return true;
+  if (raidQuestObj(o, opt, useItem)) return true;
+  if (raidObj(o)) return true;
+  if (q === 'pit') return openPitIntro(), true;
+  if (q === 'pitexit') return confirmBox('Leave the Ember Pit? You will have to start again from wave 1.', () => pitEnd(false, 'left')), true;
+  return false;
+}
+function snowGoblinsAlive() { return monsters.filter(m => m.type === 'snow_goblin' && !m.dead).length; }
+function spawnSnowGoblins() {
+  for (let i = 0; i < 3; i++) {
+    const [x, y] = freeSpot(QLOC.grumble[0] + ri(-3, 3), QLOC.grumble[1] + ri(-3, 3), 3);
+    const m = spawnMonster('snow_goblin', x, y, { minion: true, sx: x, sy: y });
+    m.target = P; m.atkTimer = 2 + i;
+  }
+}
+function pullCracker(slot) {
+  const it = P.inv[slot]; if (!it || it.id !== 'christmas_cracker') return;
+  const near = bots.filter(b => !b.dead && cheb(b.x, b.y, P.x, P.y) <= 3).concat(npcs.filter(n => cheb(n.x, n.y, P.x, P.y) <= 2));
+  if (!near.length) return say('You need someone standing next to you to pull a cracker with.');
+  const other = near[0], oname = other.name || other.def.name;
+  if (it.qty > 1) it.qty--; else P.inv[slot] = null;
+  sfx('spec'); particlesAt(P.x + 0.5, P.y - 0.2, '#e8c040', 30, 4);
+  if (rand() < 0.6) {
+    const [n] = pick(PARTYHATS);
+    giveItem(n + '_partyhat');
+    say('You pull the cracker with ' + oname + '. BANG! You get the bigger half: a ' + n + ' partyhat!', '#0f0');
+    if (other.kind === 'bot') botChat(other, pick(['nooo', 'gz on the phat!', 'lucky...', 'gratz']));
+  } else {
+    say('You pull the cracker with ' + oname + '. BANG! ' + oname + ' gets the bigger half and a shiny partyhat.', '#f84');
+    if (other.kind === 'bot') botChat(other, pick(['YES a phat!!', 'woo free partyhat', 'thanks lol', 'ty ty ty']));
+  }
+  hooks.refresh();
+}
+function peltBot(b) {
+  if (!invHas('snowball')) return say('You need a snowball. Gather some from a pile of snow.');
+  if (cheb(b.x, b.y, P.x, P.y) > 9) return say('They\'re too far away to hit.');
+  invRemove('snowball', 1); P.facing = b.x >= P.x ? 1 : -1; P.swing = performance.now();
+  projectile(P, b, '#f4f8ff', 'orb'); sfx('swing', 0.5);
+  setTimeout(() => {
+    particlesAt(b.x + 0.5, b.y + 0.2, '#fff', 16, 2.5);
+    botChat(b, pick(['hey!!', 'oi', 'lol', 'ok you asked for it', 'cold!!', 'snowball fight!']));
+    if (rand() < 0.45) setTimeout(() => { projectile(b, P, '#f4f8ff', 'orb'); setTimeout(() => { particlesAt(P.x + 0.5, P.y + 0.2, '#fff', 16, 2.5); say(b.name + ' got you back with a snowball! Splat!', '#cdf'); }, 420); }, 700);
+  }, 420);
+  hooks.refresh();
+}
+
+// ---------- the Ember Pit ----------
+const PIT_WAVES = 25;
+const PIT_UNITS = [[16, 'flame_shaman'], [8, 'obsidian_archer'], [4, 'lava_brute'], [2, 'magma_crawler'], [1, 'ember_bat']];
+const inPitArea = (x, y) => Math.hypot(x - PIT.c[0], y - PIT.c[1]) <= PIT.r + 1.6;
+const pitMonsters = () => monsters.filter(m => m.pitRun && !m.dead);
+function waveUnits(w) { if (w >= PIT_WAVES) return ['infernus']; const out = []; let n = w; PIT_UNITS.forEach(([v, t]) => { while (n >= v) { out.push(t); n -= v; } }); return out; }
+function pitStart() {
+  if (P.pit) return;
+  clearActions();
+  teleportTo(PIT.c[0], PIT.c[1] + 5);
+  P.pit = { wave: 0, wait: tick + 5 };
+  say('You climb down into the Ember Pit. Wave 1 begins in a moment...', '#f84');
+  sfx('alert'); hooks.refresh();
+}
+function pitSpawnAt(t, x, y) {
+  const m = spawnMonster(t, x, y, { minion: true, sx: PIT.c[0], sy: PIT.c[1] });
+  m.pitRun = true; m.target = MONSTERS[t].aggressive === false ? null : P; m.atkTimer = 3;
+  return m;
+}
+function pitSpawnWave(w) {
+  const units = waveUnits(w);
+  units.forEach((t, i) => {
+    let best = null;
+    for (let k = 0; k < 20; k++) {
+      const a = rand() * Math.PI * 2, r = 3 + rand() * 3;
+      const x = Math.round(PIT.c[0] + Math.cos(a) * r), y = Math.round(PIT.c[1] + Math.sin(a) * r);
+      const sz = MONSTERS[t].size || 1;
+      let ok = true;
+      for (let dy = 0; dy < sz && ok; dy++) for (let dx = 0; dx < sz && ok; dx++) if (blocked(x + dx, y + dy) || !inPitArea(x + dx, y + dy)) ok = false;
+      if (ok && (!best || cheb(x, y, P.x, P.y) > cheb(best[0], best[1], P.x, P.y))) best = [x, y];
+    }
+    if (!best) best = freeSpot(PIT.c[0], PIT.c[1] - 3, 3);
+    pitSpawnAt(t, best[0], best[1]);
+  });
+}
+function pitTick() {
+  if (!P.pit || P.dead) return;
+  if (!inPitArea(P.x, P.y)) return pitEnd(false, 'left');
+  const pit = P.pit;
+  if (pit.wait) {
+    if (tick >= pit.wait) {
+      pit.wait = 0; pit.wave++;
+      pitSpawnWave(pit.wave);
+      if (pit.wave === PIT_WAVES) { say('The ground shakes... Infernus, the Molten King, rises from the lava!', '#f53'); sfx('alert'); }
+      else say('Wave ' + pit.wave + ' of ' + PIT_WAVES + '!', '#fa4');
+      hooks.refresh();
+    }
+    return;
+  }
+  if (pitMonsters().some(m => m.type !== 'molten_healer')) return;
+  if (pit.wave >= PIT_WAVES) return pitEnd(true);
+  pit.wait = tick + 4;
+  say('Wave ' + pit.wave + ' cleared. Catch your breath...', '#9f9');
+}
+function pitEnd(win, why) {
+  const pit = P.pit; if (!pit) return;
+  P.pit = null;
+  for (let i = monsters.length - 1; i >= 0; i--) if (monsters[i].pitRun) monsters.splice(i, 1);
+  P.dead = false; P.target = null; P.splats = [];
+  if (!win) P.hp = Math.max(P.hp, 1);
+  if (why === 'died') { P.hp = lvl('hitpoints'); P.prayers = []; }
+  teleportTo(PIT.out[0], PIT.out[1]);
+  if (win) {
+    P.qdata.pitWins = (P.qdata.pitWins || 0) + 1;
+    giveItem('ember_cape'); { const lo = invAdd('coins', 30000); if (lo) bankAdd('coins', lo); }
+    say('You have defeated Infernus and conquered the Ember Pit! Pitmaster Ignar hands you an Ember cape and 30,000 coins.', '#0f0');
+    if (!hasAnywhere('pet_infernus') && rand() < 1 / 50) { giveItem('pet_infernus'); say('You have a funny feeling like you\'re being followed... You got Infernus Jr.!', '#f0f'); }
+    sfx('quest');
+    for (let i = 0; i < 60; i++) particles.push({ x: P.x + 0.5, y: P.y - 0.2, vx: (rand() - 0.5) * 6, vy: -rand() * 6 - 1, life: 1, color: ['#ff5a1a', '#ffc21a', '#fff'][i % 3], born: now() });
+  } else {
+    const coins = Math.max(0, pit.wave - 1) * 500;
+    if (coins) { if (invAdd('coins', coins)) bankAdd('coins', coins); }
+    say((why === 'died' ? 'You were defeated on wave ' : 'You left the Ember Pit on wave ') + pit.wave + '. You keep all your items.' + (coins ? ' Ignar gives you ' + fmt(coins) + ' coins for your effort.' : ''), '#fa4');
+  }
+  P.qdata.pitBest = Math.max(P.qdata.pitBest || 0, win ? PIT_WAVES : Math.max(0, pit.wave - 1));
+  hooks.refresh();
+}
+// special monster behaviour inside the pit
+function pitMonsterTick(m) {
+  const d = m.def;
+  if (!m.pitRun) return false;
+  if (m.type === 'infernus') return infernusTick(m);
+  if (m.type === 'molten_healer') {
+    if (m.target === P) return false;
+    const boss = monsters.find(x => x.type === 'infernus' && !x.dead);
+    if (!boss) return true;
+    if (distRect(m.x, m.y, boss) > 1) stepMonster(m, boss.x + 1, boss.y + 1);
+    else if (tick % 2 === 0 && boss.hp < boss.maxhp) { boss.hp = Math.min(boss.maxhp, boss.hp + 4); particlesAt(boss.x + 1.5, boss.y + 1, '#ffb21a', 6, 1.5); }
+    return true;
+  }
+  if (m.type === 'flame_shaman' && tick % 6 === 0) {
+    const ally = pitMonsters().find(x => x !== m && x.hp < x.maxhp * 0.5 && cheb(x.x, x.y, m.x, m.y) <= 7);
+    if (ally) { ally.hp = Math.min(ally.maxhp, ally.hp + 12); overhead(m, 'Burn bright!', 2, '#ffb21a'); particlesAt(ally.x + ally.w / 2, ally.y + 0.5, '#ffb21a', 10, 2); }
+  }
+  return false;
+}
+const INFERNUS_TELL = { melee: ['Infernus raises a molten fist!', '#ff6a3a'], ranged: ['Infernus stamps, and the ground erupts!', '#ffb21a'], magic: ['Infernus rears back, gathering white-hot flame!', '#c88aff'] };
+function infernusTick(m) {
+  const d = m.def;
+  m.target = P;
+  if (!m.healersOut && m.hp <= m.maxhp / 2) {
+    m.healersOut = true;
+    overhead(m, 'Rise, my children! Feed your king!', 4, '#ffb21a');
+    say('Infernus calls up molten healers! Attack them to stop them healing him.', '#fa4');
+    for (let i = 0; i < 4; i++) { const [x, y] = freeSpot(PIT.c[0] + [-5, 5, 0, 0][i], PIT.c[1] + [0, 0, -5, 5][i], 2); pitSpawnAt('molten_healer', x, y); }
+  }
+  if (m.pending && tick >= m.pending.at) {
+    const st = m.pending.style; m.pending = null; m.tele = null;
+    const dist = distRect(P.x, P.y, m);
+    let dmg = -1;
+    if (!(st === 'melee' && dist > 1)) {
+      if (praying(st)) dmg = 0;
+      else dmg = rand() < 0.85 ? ri(12, d.max) : -1;
+    }
+    if (st !== 'melee') projectile(m, P, st === 'magic' ? '#c88aff' : '#ffb21a', st === 'magic' ? 'orb' : 'fire');
+    sfx(st === 'magic' ? 'spell' : st === 'ranged' ? 'dragonfire' : 'swing', 0.8);
+    if (dmg === 0) say('Your prayer protects you from Infernus!', '#9f9');
+    hurtPlayer(dmg, m, st === 'melee' ? 0 : 3);
+    return true;
+  }
+  if (m.pending) return true;
+  const dist = distRect(P.x, P.y, m);
+  if (dist === 0) { stepMonster(m, P.x, P.y, true); return true; }
+  if (dist > 7 || !los(m.x, m.y, { x: P.x, y: P.y, w: 1, h: 1 })) stepMonster(m, P.x, P.y);
+  if (m.atkTimer > 0) return true;
+  const st = dist <= 1 && rand() < 0.4 ? 'melee' : rand() < 0.5 ? 'ranged' : 'magic';
+  m.pending = { style: st, at: tick + 3 }; m.tele = { style: st, start: performance.now() };
+  m.atkTimer = d.spd; m.facing = P.x >= m.x ? 1 : -1; m.swing = performance.now();
+  overhead(m, { melee: 'RRRAAAGH!', ranged: 'The earth will burn!', magic: 'BURN!' }[st], 3, INFERNUS_TELL[st][1]);
+  say(INFERNUS_TELL[st][0] + ' (' + (st === 'melee' ? 'Protect from Melee' : st === 'ranged' ? 'Protect from Missiles' : 'Protect from Magic') + ')', INFERNUS_TELL[st][1]);
+  return true;
+}
+function pitKill(m) {
+  if (m.type === 'magma_crawler') for (let i = 0; i < 2; i++) { const [x, y] = freeSpot(m.x, m.y, 2); pitSpawnAt('magma_spawn', x, y); }
+  if (m.type === 'infernus') for (const h of monsters) if (h.type === 'molten_healer') h.dead = true;
+}
+function initExtras4(p) {
+  p.qdata.presents = p.qdata.presents || [];
+  p.pit = null;
+  if (inPitArea(p.x, p.y)) { p.x = p.ox = PIT.out[0]; p.y = p.oy = PIT.out[1]; }
+  p.raid = null;
+  if (inRaid(p.x, p.y)) { p.x = p.ox = RETREAT.land[0]; p.y = p.oy = RETREAT.land[1]; }
+  return p;
+}
+// ================================================================
+//  The Champion's Retreat — teleport, altar, campfire, portals, dummies
+// ================================================================
+const RETREAT_SPELL = { id: 'retreat_tele', name: 'Retreat Teleport', lvl: 1, runes: [], retreat: true, xp: 0, ex: 'Teleports you to the Champion\'s Retreat: bank, altar, boss portals and combat dummies. Free.' };
+UTIL_SPELLS.push(RETREAT_SPELL); SPELLS.push(RETREAT_SPELL); SPELL.retreat_tele = RETREAT_SPELL;
+SPELLS.sort((a, b) => a.lvl - b.lvl || (a.combat ? 1 : -1));
+const noTeleHere = () => !!(P.duel || P.pit);
+function castRetreat() {
+  if (P.dead) return;
+  if (inRetreat(P.x, P.y)) return say('You are already at the Champion\'s Retreat.');
+  if (P.y < 30) return say('A magical force stops you from teleporting.');
+  if (noTeleHere()) return say('You can\'t teleport from here.');
+  clearActions();
+  P.retreatFrom = [P.x, P.y];
+  doTeleport({ tele: RETREAT.land });
+  say('You arrive at the Champion\'s Retreat.', '#9cf');
+}
+function retreatObj(o) {
+  const q = o.def.q;
+  if (q === 'waraltar') {
+    P.pray = lvl('prayer'); P.hp = Math.max(P.hp, lvl('hitpoints')); P.energy = 100; P.spec = 100; P.poison = null;
+    particlesAt(o.x + 1, o.y + 0.3, '#ffe27a', 30, 3); sfx('levelup', 0.6);
+    say('You pray at the Altar of War. Your Prayer, Hitpoints, run energy and special attack are fully restored.', '#9f9');
+    hooks.refresh(); return true;
+  }
+  if (q === 'warfire') {
+    P.fireUntil = tick + 1500;
+    particlesAt(o.x + 0.5, o.y + 0.2, '#ffb21a', 16, 2);
+    say('You warm your hands by the fire. +10% combat XP for the next 15 minutes.', '#fa4');
+    return true;
+  }
+  if (q === 'portal') {
+    if (o.dest === 'raid') return openRaidIntro(), true;
+    if (o.req && !qDone(o.req)) return say(lockMsg(o.req), '#f84'), true;
+    let dest = o.dest;
+    if (dest === 'back') { dest = P.retreatFrom || [100, 132]; if (dest[1] < 30) dest = [100, 132]; }
+    P.retreatFrom = null;
+    doTeleport({ tele: dest });
+    say('You step through the portal to ' + (o.dest === 'back' ? 'where you were.' : o.label + '.'), '#9cf');
+    return true;
+  }
+  return false;
+}
+// training dummies: show your damage, never die, give no XP
+function dummyTick(m) {
+  const dealt = m.maxhp - m.hp;
+  if (dealt > 0 || m.hp < m.maxhp) {
+    m.hp = m.maxhp;
+    m.log = (m.log || []).filter(([t]) => t > tick - 50);
+    m.log.push([tick, dealt]);
+    if (!m.first || tick - m.last > 30) m.first = tick;
+    m.last = tick;
+    const sum = m.log.reduce((a, [, d]) => a + d, 0), span = Math.max(4, Math.min(50, tick - m.first + 4)) * 0.6;
+    overhead(m, 'Hit ' + dealt + '  ·  ' + (sum / span).toFixed(1) + ' damage per second', 4, '#ff0');
+  }
+}
+const COMBAT_SKILLS = ['attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic'];
+// ================================================================
+//  Curses, Ancient Magicks, their quests, and the Sunken Vault raid
+// ================================================================
+const prayerBook = () => (P.qdata && P.qdata.book) || 'normal';
+const spellBook = () => (P.qdata && P.qdata.sbook) || 'standard';
+function bookSpells() { return spellBook() === 'ancient' ? [SPELL.home_tele, SPELL.retreat_tele, ...ANCIENT_SPELLS] : SPELLS; }
+function setPrayerBook(b) { P.qdata.book = b; P.prayers = []; say(b === 'curses' ? 'You feel a dark power fill your mind. You are now using the Curses.' : 'You return to the standard prayers.', '#c8f'); sfx('levelup', 0.6); hooks.refresh(); }
+function setSpellBook(b) { P.qdata.sbook = b; P.autocast = null; P.castOnce = null; say(b === 'ancient' ? 'Ancient knowledge floods your mind. You are now using Ancient Magicks.' : 'You return to the standard spellbook.', '#c8f'); sfx('spell'); hooks.refresh(); }
+
+// ---------- prayer and spell effects ----------
+function deflectHit(m, style) {
+  if (!m || m.dead || !P.prayers.some(id => { const p = PRAYERS.find(x => x.id === id); return p && p.deflect && p.prot === style; })) return;
+  if (rand() > 0.4) return;
+  const d = Math.min(m.hp, ri(1, Math.max(3, Math.floor((m.def.max || 10) * 0.2))));
+  m.hp -= d; splat(m, d, 'hit', 200); particlesAt(m.x + m.w / 2, m.y + 0.5, '#b07aff', 8, 2);
+  if (m.hp <= 0) killMonster(m);
+}
+function ancientHit(m, sp, dmg, opts) {
+  const big = m.def.boss || m.def.pitBoss || m.def.raidBoss || m.def.general;
+  if (dmg > 0) {
+    if (sp.anc === 'blood') { P.hp = Math.min(lvl('hitpoints'), P.hp + Math.floor(dmg * 0.25)); particlesAt(P.x + 0.5, P.y, '#d0141a', 8, 2); }
+    if (sp.anc === 'smoke' && !m.poison) m.poison = { dmg: [2, 2, 4, 4][sp.tier], until: tick + 40 };
+    if (sp.anc === 'shadow') m.weakUntil = tick + 50;
+  }
+  if (sp.anc === 'ice' && dmg >= 0 && !big && !m.dead) { m.stunUntil = tick + [8, 12, 16, 24][sp.tier]; particlesAt(m.x + m.w / 2, m.y + 0.5, '#bfe8ff', 14, 2); }
+  if (sp.aoe && !(opts && opts.noAoe) && (isMulti(m.y) || inRaid(m.x, m.y))) {
+    monsters.filter(o => o !== m && !o.dead && !o.def.dummy && o.kind === 'mon' && Math.max(Math.abs(o.x - m.x), Math.abs(o.y - m.y)) <= 1 + (m.w - 1)).slice(0, 8)
+      .forEach(o => attackOnce(o, 'magic', sp, 1, 1, { free: true, noAoe: true }));
+  }
+}
+
+// ---------- the two quests ----------
+QUESTS.push(
+  {
+    id: 'curses', name: 'Temple of Shadows', npc: 'Brother Morthen', where: 'the Old Ruins, north-east of Highcrest', at: QLOC.morthen, qp: 2, diff: 'Master', reqs: { skills: [['prayer', 50]], quests: ['grave'] }, rec: 'Combat 100 or higher. One relic is in the Ashen Wilds.',
+    unlocks: 'The Curses: a second prayer book with Deflect prayers, Soul Split, Turmoil, Anguish and Torment. Switch books at the Altar of Shadows or the Altar of War.', unlockLine: 'The Curses prayer book',
+    rewards: ['2 Quest points', 'The Curses prayer book', '30,000 Prayer XP'],
+    steps: {
+      1: d => 'Collect three shadow relics: one from a werewolf in Maplewood, one from a rock golem in the Emberdeep Cavern, and one from a greater demon in Demon\'s Hollow, in the Ashen Wilds. Then bring them to Brother Morthen.' + (d ? '' : '<br>' + [['shadow_relic_1', 'werewolf'], ['shadow_relic_2', 'rock golem'], ['shadow_relic_3', 'greater demon']].map(([id, w]) => invHas(id) ? '<s>' + ITEMS[id].name + ' (have it)</s>' : '<b>' + ITEMS[id].name + '</b> (from a ' + w + ')').join('<br>')),
+      2: d => 'Use the shadow key on the Altar of Shadows in the Old Ruins, and defeat whatever guards it. Its spells drain Prayer: bring prayer potions.' + (d || invHas('shadow_key') ? '' : ' <b>I lost the key: Brother Morthen can forge another.</b>'),
+      3: 'The Shadow Priest is dead. Pray at the Altar of Shadows to learn the Curses.',
+    },
+    stepAt: { 1: [79, 66], 2: QLOC.shadowAltar, 3: QLOC.shadowAltar },
+  },
+  {
+    id: 'ancients', name: 'Secrets of the Ancients', npc: 'Archmage Velis', where: 'the mage tower in Highcrest', at: [112, 89], qp: 3, diff: 'Master', reqs: { skills: [['magic', 50], ['thieving', 30]], quests: ['rune'] }, rec: 'Combat 110 or higher. The Diamond of Blood is in the Ashen Wilds.',
+    unlocks: 'Ancient Magicks: Smoke, Shadow, Blood and Ice spells, with Burst and Barrage spells that hit groups. Switch spellbooks at the Ancient obelisk or the Altar of War.', unlockLine: 'The Ancient Magicks spellbook',
+    rewards: ['3 Quest points', 'Ancient Magicks', '40,000 Magic XP'],
+    steps: {
+      1: d => 'Defeat the four guardians of the ancients and take their diamonds, then use them on the Ancient obelisk beside Velis\'s tower in Highcrest.' + (d ? '' : '<br>' + [['smoke', 'Fumarax, in the fire giant cavern of the Emberdeep Cavern'], ['shadow', 'Umbrael, in Mossmire Bog south of the Gravebarrows'], ['blood', 'Sanguor, in the Bone Barrens of the Ashen Wilds'], ['ice', 'Glaciera, in the ice giant hall of the Frostfang Depths']].map(([k, w]) => invHas('diamond_' + k) ? '<s>' + ITEMS['diamond_' + k].name + ' (have it)</s>' : '<b>' + ITEMS['diamond_' + k].name + '</b>: ' + w).join('<br>')),
+    },
+    stepAt: { 1: QLOC.obelisk },
+  },
+);
+QP_MAX = QUESTS.reduce((a, q) => a + q.qp, 0);
+function questKill3(m) {
+  if (qStage('curses') === 1) {
+    const r = { werewolf: 'shadow_relic_1', rock_golem: 'shadow_relic_2', greater_demon: 'shadow_relic_3' }[m.type];
+    if (r && !invHas(r)) { giveItem(r); say('You find a ' + ITEMS[r].name.toLowerCase() + ' on the body!', '#0ff'); }
+  }
+  if (m.type === 'shadow_priest' && qStage('curses') === 2) qSet('curses', 3, 'The Shadow Priest falls. Pray at the Altar of Shadows.');
+  if (m.type.startsWith('g_') && qStage('ancients') === 1) { const k = m.type.slice(2); if (!invHas('diamond_' + k)) { giveItem('diamond_' + k); say('You take the ' + ITEMS['diamond_' + k].name + '!', '#0ff'); } }
+}
+const guardianGone = {};
+function questTick2() {
+  if (P.dead || qStage('ancients') !== 1) return;
+  for (const [k, spot] of Object.entries(QLOC.guardians)) {
+    const t = 'g_' + k;
+    if (invHas('diamond_' + k) || (guardianGone[k] || 0) > tick || cheb(P.x, P.y, spot[0], spot[1]) > 9) continue;
+    if (monsters.some(m => m.type === t && !m.dead)) continue;
+    const [x, y] = freeSpot(spot[0], spot[1], 3);
+    const m = spawnMonster(t, x, y, { minion: true, sx: x, sy: y }); m.target = P; m.atkTimer = 3; guardianGone[k] = tick + 30;
+    overhead(m, 'You seek the diamond? Take it from me!', 4, MONSTERS[t].col); say(MONSTERS[t].name + ' appears!', '#f84'); sfx('alert');
+  }
+}
+function raidQuestObj(o, opt, useItem) {
+  const q = o.def.q;
+  if (q === 'shadowaltar') {
+    if (qDone('curses')) { setPrayerBook(prayerBook() === 'curses' ? 'normal' : 'curses'); P.pray = lvl('prayer'); return true; }
+    const st = qStage('curses');
+    if (st === 3) { completeQuest('curses', { xp: [['prayer', 30000]] }); setPrayerBook('curses'); return true; }
+    if (st === 2 && (useItem === 'shadow_key' || invHas('shadow_key'))) {
+      if (monsters.some(m => m.type === 'shadow_priest' && !m.dead)) return say('The Shadow Priest is already here!'), true;
+      const [x, y] = freeSpot(o.x + 1, o.y + 3, 2);
+      const m = spawnMonster('shadow_priest', x, y, { minion: true, sx: x, sy: y }); m.target = P; m.atkTimer = 3;
+      overhead(m, 'The shadows are mine!', 4, '#b07aff'); say('The altar cracks open and the Shadow Priest rises!', '#f84'); sfx('alert');
+      return true;
+    }
+    say(st ? 'A black altar. It is sealed shut.' : lockMsg('curses')); return true;
+  }
+  if (q === 'obelisk') {
+    if (qDone('ancients')) { setSpellBook(spellBook() === 'ancient' ? 'standard' : 'ancient'); return true; }
+    if (qStage('ancients') === 1 && DIAMONDS.every(([k]) => invHas('diamond_' + k))) {
+      DIAMONDS.forEach(([k]) => invRemove('diamond_' + k, 1));
+      particlesAt(o.x + 0.5, o.y, '#c8f', 40, 4);
+      completeQuest('ancients', { xp: [['magic', 40000]] }); setSpellBook('ancient'); return true;
+    }
+    say(qStage('ancients') ? 'Four empty sockets. You need all four diamonds of the ancients.' : 'An ancient obelisk with four empty sockets. Archmage Velis might know more.'); return true;
+  }
+  return false;
+}
+
+// ================================================================
+//  The Sunken Vault
+// ================================================================
+const RAID_DOORS = RAID.rooms.filter(r => r.door).map(r => r.door);
+const raidMons = () => monsters.filter(m => m.raidRun && !m.dead);
+const inRoom = (i, x, y) => { const r = RAID.rooms[i].r; return x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]; };
+function raidSpawn(t, x, y, room) { const [a, b] = freeSpot(x, y, 2); const m = spawnMonster(t, a, b, { minion: true, sx: a, sy: b }); m.raidRun = true; m.room = room; m.atkTimer = 4; return m; }
+function raidStart() {
+  if (P.raid) return;
+  if (combatLevel() < 90) return say('You need a combat level of at least 90 to enter the Sunken Vault.');
+  for (let i = monsters.length - 1; i >= 0; i--) if (monsters[i].raidRun) monsters.splice(i, 1);
+  RAID_DOORS.forEach(x => setDoor(x, false));
+  clearActions();
+  teleportTo(RAID.start[0], RAID.start[1]);
+  P.raid = { room: 0, start: tick, pts: 0, deaths: 0, seq: null, idx: 0, flash: null, await: false, looted: false };
+  // three bot adventurers join you
+  P.raid.allies = [0, 1, 2].map(i => { const [x, y] = freeSpot(RAID.start[0] + 1, RAID.start[1] + i - 1, 2); const b = makeBot('raider', x, y, ri(80, 95)); b.raidAlly = true; return b; });
+  [[18, 296], [22, 301], [18, 306], [26, 298], [26, 304], [14, 301]].forEach(([x, y]) => raidSpawn('drowned_guard', x, y, 0));
+  [[28, 294], [28, 308], [24, 301]].forEach(([x, y]) => raidSpawn('tide_mage', x, y, 0));
+  say('You descend into the Sunken Vault with ' + P.raid.allies.map(b => b.name).join(', ') + '. Clear the Flooded Hall!', '#2ac8b0');
+  botChat(P.raid.allies[0], pick(['lets do this', 'gl all', 'purple incoming', 'ready']));
+  sfx('alert'); hooks.refresh();
+}
+function raidOpen(room, msg) {
+  const r = RAID.rooms[room]; setDoor(r.door, true);
+  P.raid.room = room + 1; P.raid.pts += 500;
+  say(msg, '#2ac8b0'); sfx('quest', 0.5);
+  if (P.raid.room === 2) raidSpawn('drowned_knight', 78, 299, 2);
+  if (P.raid.room === 3) { raidSpawn('sentinel_bow', 102, 300, 3); raidSpawn('sentinel_staff', 115, 300, 3); P.raid.sentDead = null; }
+  if (P.raid.room === 4) olmSpawn(false);
+  hooks.refresh();
+}
+function olmSpawn(handsOnly) {
+  if (!handsOnly) raidSpawn('olm_head', 152, 286, 4);
+  raidSpawn('olm_lhand', 144, 287, 4); raidSpawn('olm_rhand', 159, 287, 4);
+}
+const olmShielded = () => monsters.some(m => (m.type === 'olm_lhand' || m.type === 'olm_rhand') && !m.dead);
+function raidTick() {
+  if (!P.raid || P.dead) return;
+  const R = P.raid;
+  if (!inRaid(P.x, P.y)) return raidEnd('left');
+  const alive = raidMons();
+  if (R.room === 0 && !alive.some(m => m.room === 0)) raidOpen(0, 'The Flooded Hall is clear. A door grinds open to the east...');
+  else if (R.room === 1) {
+    if (!R.seq && inRoom(1, P.x, P.y)) raidNewSeq();
+    if (R.flash && tick >= R.flash.next) {
+      const i = R.flash.i;
+      if (i < R.seq.length) { const o = raidCrystal(R.seq[i]); o.litUntil = tick + 2; sfx('pick', 0.5); R.flash.i++; R.flash.next = tick + 3; }
+      else { R.flash = null; R.await = true; say('Now touch the crystals in the same order.', '#2ac8b0'); }
+    }
+  } else if (R.room === 2 && !alive.some(m => m.room === 2)) raidOpen(2, 'The Drowned Knight sinks into the floor. The way east opens.');
+  else if (R.room === 3) {
+    const left = alive.filter(m => m.room === 3);
+    if (!left.length) raidOpen(3, 'Both sentinels crumble. The vault\'s heart lies ahead...');
+    else if (left.length === 1 && R.sentDead && tick - R.sentDead.at >= 16) {
+      const m = raidSpawn(R.sentDead.type, R.sentDead.x, R.sentDead.y, 3); m.hp = Math.floor(m.maxhp / 2);
+      say('The fallen sentinel rises again! Kill them close together.', '#f84'); R.sentDead = null;
+    }
+  } else if (R.room === 4) olmTick(alive);
+}
+function raidCrystal(i) { return objects.find(o => o.kind === 'raid_crystal' && o.ci === i); }
+function raidNewSeq() {
+  const R = P.raid;
+  R.seq = Array.from({ length: 4 }, () => ri(0, 3)); R.idx = 0; R.await = false; R.flash = { i: 0, next: tick + 3 };
+  say('The crystals begin to glow, one after another. Watch carefully...', '#2ac8b0');
+}
+function raidObj(o) {
+  const q = o.def.q, R = P.raid;
+  if (q === 'crystal') {
+    if (!R || R.room !== 1) return say('The crystal is dark.'), true;
+    if (!R.await) return say('Watch the crystals first.'), true;
+    o.litUntil = tick + 1; sfx('pick', 0.5);
+    if (R.seq[R.idx] === o.ci) {
+      R.idx++;
+      if (R.idx >= R.seq.length) { R.await = false; raidOpen(1, 'The crystals sing in harmony. The lock opens!'); }
+    } else {
+      R.await = false; say('The crystals shriek! Wrong order.', '#f53'); hurtPlayer(ri(6, 12), null);
+      R.seq = null; R.flash = null; setTimeout(() => { if (P.raid && P.raid.room === 1) raidNewSeq(); }, 1800);
+    }
+    return true;
+  }
+  if (q === 'raidchest') {
+    if (!R || R.room < 5) return say('The chest is sealed by the Sunken God\'s power.'), true;
+    if (R.looted) return say('You have already taken your share.'), true;
+    raidLoot(); return true;
+  }
+  if (q === 'raidexit') { if (R && R.room >= 5 && !R.looted) return confirmBox('Leave without opening the chest?', () => raidEnd('done')), true; raidEnd(R && R.room >= 5 ? 'done' : 'left'); return true; }
+  return false;
+}
+function raidLoot() {
+  const R = P.raid; R.looted = true;
+  const pts = Math.floor(R.pts * Math.pow(0.6, R.deaths));
+  const chance = clamp(pts / 40000, 0.03, 0.25);
+  P.qdata.raidKc = (P.qdata.raidKc || 0) + 1;
+  const got = [];
+  if (rand() < chance) {
+    const tot = RAID_UNIQUES.reduce((a, [w]) => a + w, 0); let r = rand() * tot, id = RAID_UNIQUES[0][1];
+    for (const [w, u] of RAID_UNIQUES) { r -= w; if (r < 0) { id = u; break; } }
+    giveItem(id); got.push(ITEMS[id].name);
+    say('A purple glow fills the chest... You receive: ' + ITEMS[id].name + '!', '#c050ff'); sfx('rare');
+    if (!hasAnywhere('pet_olmathos') && rand() < 1 / 40) { giveItem('pet_olmathos'); say('You have a funny feeling like you\'re being followed... Lil\' Olmathos!', '#f0f'); }
+    R.allies.forEach(b => botChat(b, pick(['PURPLE!!', 'gz!!!', 'no way', 'huge gz'])));
+  }
+  for (let i = 0; i < 3; i++) {
+    const [id, a, b, noted] = pick(RAID_COMMON); const n = Math.max(1, Math.floor(ri(a, b) * clamp(pts / 5000, 0.5, 1.5)));
+    if (!ITEMS[id]) continue;
+    const lo = invAdd(id, n, noted); if (lo) bankAdd(id, lo); got.push(fmt(n) + ' x ' + ITEMS[id].name);
+  }
+  say('Sunken Vault completed (' + P.qdata.raidKc + ' total). Points: ' + fmt(pts) + '. Loot: ' + got.join(', ') + '.', '#2ac8b0');
+  hooks.refresh();
+}
+function raidEnd(why) {
+  const R = P.raid; if (!R) return;
+  P.raid = null;
+  for (let i = monsters.length - 1; i >= 0; i--) if (monsters[i].raidRun) monsters.splice(i, 1);
+  for (let i = bots.length - 1; i >= 0; i--) if (bots[i].raidAlly) bots.splice(i, 1);
+  markers.length = 0;
+  RAID_DOORS.forEach(x => setDoor(x, false));
+  if (inRaid(P.x, P.y)) teleportTo(RETREAT.land[0], RETREAT.land[1]);
+  say(why === 'done' ? 'You climb out of the Sunken Vault.' : 'You leave the Sunken Vault. The raid is over.', '#2ac8b0');
+  hooks.refresh();
+}
+function raidDeath() {
+  const R = P.raid;
+  R.deaths++;
+  P.hp = lvl('hitpoints'); P.dead = false; P.prayers = []; P.target = null;
+  const back = [RAID.start, [40, 301], [68, 301], [97, 301], [131, 301]][Math.min(4, R.room)];
+  teleportTo(back[0], back[1]);
+  monsters.forEach(m => { if (m.raidRun && m.target === P) { m.target = null; m.returning = true; } });
+  say('You were knocked out! Your team drags you back. (Deaths: ' + R.deaths + ', each one lowers your points.)', '#f84');
+  hooks.refresh();
+}
+// raid monster behaviour
+function raidMonsterTick(m) {
+  if (!m.raidRun) return false;
+  if (m.type === 'olm_lhand' || m.type === 'olm_rhand') return true;
+  if (m.type === 'olm_head') return olmHeadTick(m);
+  if (m.type === 'drowned_knight' && m.slamAt) {
+    if (tick >= m.slamAt) {
+      m.slamAt = 0; particlesAt(m.x + 1, m.y + 1, '#4ac8e8', 30, 5);
+      if (distRect(P.x, P.y, m) <= 2) { say('The flood crashes over you!', '#f53'); hurtPlayer(ri(20, 32), m); } else say('You stay clear of the flood.', '#9f9');
+    }
+    return true;
+  }
+  if ((m.type === 'sentinel_bow' || m.type === 'sentinel_staff')) m.target = P;
+  return false;
+}
+function raidSwing(m) {
+  if (m.type === 'drowned_knight') { m.swings = (m.swings || 0) + 1; if (m.swings % 5 === 0) { m.slamAt = tick + 3; overhead(m, 'The tide rises!', 3, '#4ac8e8'); say('The Drowned Knight raises his blade! Get away from him!', '#4ac8e8'); for (let dy = -2; dy <= 3; dy++) for (let dx = -2; dx <= 3; dx++) markers.push({ x: m.x + dx, y: m.y + dy, land: tick + 3, raid: 'flood', show: true, nodmg: true }); return true; } }
+  return false;
+}
+function raidKill(m) {
+  if (!P.raid) return;
+  if ((m.type === 'sentinel_bow' || m.type === 'sentinel_staff') && raidMons().some(x => x.room === 3)) { P.raid.sentDead = { type: m.type, at: tick, x: m.sx, y: m.sy }; say('One sentinel falls... quick, kill the other!', '#fa4'); }
+  if (m.type === 'olm_head') { P.raid.room = 5; setDoor(RAID.rooms[4].door, true); P.raid.pts += 1500; markers.length = 0; raidMons().forEach(x => { x.dead = true; }); say('Olmathos, the Sunken God, is defeated! The treasure room opens to the east.', '#c050ff'); sfx('quest'); P.raid.allies.forEach(b => botChat(b, pick(['gg', 'ez', 'chest time', 'nice one']))); }
+}
+function olmTick(alive) {
+  const R = P.raid, head = alive.find(m => m.type === 'olm_head');
+  if (!head) return;
+  const lh = alive.find(m => m.type === 'olm_lhand'), rh = alive.find(m => m.type === 'olm_rhand');
+  if (lh && tick % 7 === 0 && inRoom(4, P.x, P.y)) {
+    markers.push({ x: P.x, y: P.y, land: tick + 3, raid: 'crystal' });
+    for (let i = 0; i < 2; i++) markers.push({ x: P.x + ri(-3, 3), y: P.y + ri(-2, 2), land: tick + 3, raid: 'crystal' });
+    lh.swing = performance.now();
+  }
+  if (rh && tick % 9 === 0) {
+    [head, lh].forEach(t => { if (t && t.hp < t.maxhp) { t.hp = Math.min(t.maxhp, t.hp + 25); particlesAt(t.x + t.w / 2, t.y + 0.5, '#2ac8b0', 10, 2); } });
+    rh.swing = performance.now(); overhead(rh, '*glows*', 2, '#2ac8b0');
+  }
+  if (!R.phase2 && head.hp <= head.maxhp / 2 && !lh && !rh) {
+    R.phase2 = true; olmSpawn(true);
+    say('Olmathos roars, and its hands claw back out of the walls!', '#f84'); overhead(head, 'I AM ETERNAL!', 4, '#2ac8b0');
+  }
+}
+function olmHeadTick(m) {
+  m.target = P;
+  if (m.pending && tick >= m.pending.at) {
+    const st = m.pending.style; m.pending = null;
+    let dmg = !inRoom(4, P.x, P.y) ? -1 : praying(st) ? 0 : (rand() < 0.85 ? ri(10, m.def.max) : -1);
+    projectile(m, P, st === 'magic' ? '#4a8aff' : '#2ac870', st === 'magic' ? 'orb' : 'arrow');
+    sfx(st === 'magic' ? 'spell' : 'bow', 0.7);
+    if (dmg >= 0) hurtPlayer(dmg, m, 3);
+    return true;
+  }
+  if (m.pending || m.atkTimer > 0 || !inRoom(4, P.x, P.y)) return true;
+  m.olmCount = (m.olmCount || 0) + 1;
+  if (!m.olmStyle || m.olmCount % 4 === 1) {
+    m.olmStyle = !m.olmStyle ? 'magic' : m.olmStyle === 'magic' ? 'ranged' : 'magic';
+    say('Olmathos\'s eyes glow ' + (m.olmStyle === 'magic' ? 'blue: Protect from Magic!' : 'green: Protect from Missiles!'), m.olmStyle === 'magic' ? '#4a8aff' : '#2ac870');
+  }
+  m.pending = { style: m.olmStyle, at: tick + 2 }; m.atkTimer = m.def.spd; m.swing = performance.now();
+  return true;
+}
+// bot allies in the raid
+function raiderTick(b) {
+  if (!P.raid) return;
+  const R = P.raid;
+  const room = Math.min(R.room, 5);
+  const foes = raidMons().filter(m => !(m.type === 'olm_head' && olmShielded()) && (inRoom(Math.min(room, 4), m.x, m.y) || m.target === P));
+  let m = b.foe && !b.foe.dead && foes.includes(b.foe) ? b.foe : null;
+  if (!m && foes.length) { foes.sort((a, c) => cheb(a.x, a.y, b.x, b.y) - cheb(c.x, c.y, b.x, b.y)); m = b.foe = foes[ri(0, Math.min(1, foes.length - 1))]; }
+  if (!m) { b.foe = null; if (cheb(b.x, b.y, P.x, P.y) > 3 && (!b.path.length || tick % 4 === 0)) { const [x, y] = freeSpot(P.x + ri(-2, 2), P.y + ri(-2, 2), 2); botPath(b, (a, d) => a === x && d === y, x, y, 4000); } return; }
+  const d = distRect(b.x, b.y, m), reach = b.style === 'melee' ? 1 : 6;
+  if (d > reach || d === 0) { if (!b.path.length || tick % 3 === 0) botPathRect(b, m); return; }
+  b.path = []; b.facing = m.x + m.w / 2 >= b.x + 0.5 ? 1 : -1;
+  if (b.atkTimer > 0) return;
+  b.atkTimer = 5; b.swing = performance.now();
+  if (b.style !== 'melee') projectile(b, m, b.style === 'magic' ? '#8af' : '#c8b890', b.style === 'magic' ? 'orb' : 'arrow');
+  const dmg = rand() < 0.7 ? Math.min(m.hp, ri(0, 8 + (b.tier || 4))) : 0;
+  setTimeout(() => {
+    if (m.dead) return;
+    m.hp -= dmg; splat(m, dmg, dmg > 0 ? 'hit' : 'miss');
+    if (m.hp <= 0) killMonster(m);
+  }, b.style === 'melee' ? 0 : 380);
+}
+BOT_LINES.raider = ['purple pls', 'watch the crystals', 'gl', 'nice dps', 'pray range!', 'pray mage!', 'hands first', 'big hit'];
 // ================================================================
 //  RENDER — tiles, objects, characters, monsters, icons, minimap
 // ================================================================
@@ -4823,6 +5706,8 @@ function drawHumanoid(c, x, y, s, L, anim) {
       else poly(c, [-s * 0.22, hy - s * 0.08, -s * 0.1, hy - s * 0.25, s * 0.1, hy - s * 0.25, s * 0.22, hy - s * 0.08], '#1a1a1a');
     } else if (L.helm.k === 'slayer_helm') { c.fillStyle = '#3a3a3a'; c.beginPath(); c.arc(0, hy, s * 0.165, Math.PI, 0); c.fill(); c.fillRect(-s * 0.165, hy, s * 0.33, s * 0.11); c.fillStyle = '#c8281e'; c.fillRect(s * 0.02, hy - s * 0.01, s * 0.14, s * 0.035); poly(c, [-s * 0.03, hy - s * 0.16, 0, hy - s * 0.28, s * 0.03, hy - s * 0.16], '#5a5a5a'); }
     else if (L.helm.k === 'wizhat') { c.fillStyle = L.hair; c.beginPath(); c.arc(0, hy - 1, s * 0.145, Math.PI * 1.05, Math.PI * 1.95); c.fill(); circ(c, s * 0.07, hy - s * 0.01, Math.max(1, s * 0.018), '#111'); poly(c, [-s * 0.2, hy - s * 0.08, s * 0.2, hy - s * 0.08, s * 0.02, hy - s * 0.42], L.helm.c); c.fillStyle = L.helm.d || '#e8d860'; c.fillRect(-s * 0.2, hy - s * 0.1, s * 0.4, s * 0.04); }
+    else if (L.helm.k === 'santahat') { c.fillStyle = L.helm.c; c.beginPath(); c.moveTo(-s * 0.18, hy - s * 0.08); c.lineTo(s * 0.18, hy - s * 0.08); c.quadraticCurveTo(s * 0.12, hy - s * 0.3, s * 0.3, hy - s * 0.28); c.quadraticCurveTo(0, hy - s * 0.42, -s * 0.18, hy - s * 0.08); c.fill(); c.fillStyle = '#fff'; c.fillRect(-s * 0.2, hy - s * 0.11, s * 0.4, s * 0.06); c.beginPath(); c.arc(s * 0.3, hy - s * 0.28, s * 0.05, 0, Math.PI * 2); c.fill(); }
+    else if (L.helm.k === 'partyhat') { c.fillStyle = L.helm.c; c.beginPath(); c.moveTo(-s * 0.17, hy - s * 0.08); c.lineTo(s * 0.17, hy - s * 0.08); c.lineTo(s * 0.17, hy - s * 0.24); c.lineTo(s * 0.09, hy - s * 0.15); c.lineTo(0, hy - s * 0.28); c.lineTo(-s * 0.09, hy - s * 0.15); c.lineTo(-s * 0.17, hy - s * 0.24); c.closePath(); c.fill(); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1; c.stroke(); }
     else if (L.helm.k === 'hood') { c.fillStyle = L.helm.c; c.beginPath(); c.arc(0, hy, s * 0.185, Math.PI * 0.95, Math.PI * 2.05); c.lineTo(s * 0.2, hy + s * 0.2); c.lineTo(-s * 0.2, hy + s * 0.2); c.closePath(); c.fill(); c.fillStyle = L.helm.d || '#e8c040'; c.fillRect(-s * 0.2, hy + s * 0.16, s * 0.4, s * 0.04); c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(s * 0.04, hy + s * 0.04, s * 0.1, 0, Math.PI * 2); c.fill(); }
     else if (L.helm.k === 'horn_helm') { circ(c, 0, hy - 1, s * 0.155, L.helm.c); poly(c, [-s * 0.12, hy - s * 0.06, -s * 0.24, hy - s * 0.3, -s * 0.05, hy - s * 0.12], '#e8e0c8'); poly(c, [s * 0.12, hy - s * 0.06, s * 0.24, hy - s * 0.3, s * 0.05, hy - s * 0.12], '#e8e0c8'); }
     else { c.fillStyle = L.helm.c; c.beginPath(); c.arc(0, hy, s * 0.16, Math.PI, 0); c.fill(); c.fillRect(-s * 0.16, hy, s * 0.32, s * 0.11); c.fillStyle = '#111'; c.fillRect(s * 0.02, hy - s * 0.01, s * 0.13, s * 0.03); c.fillStyle = L.helm.d || '#555'; c.fillRect(-1, hy - s * 0.16, 2, s * 0.26); }
@@ -5180,6 +6065,7 @@ function render() {
     c.globalAlpha = 1 - age; circ(c, sx, sy, 2.5, p.color); c.globalAlpha = 1;
   }
   drawLighting(x0, y0, x1, y1);
+  drawWeather();
   // overlays: hp bars, splats, overheads
   const ents = [P, ...monsters.filter(m => !m.dead || tm - m.deathAt < 900), ...npcs, ...bots.filter(b => !b.dead && cheb(b.x, b.y, P.x, P.y) < 30)];
   ents.forEach(e => drawOverlays(e, tm));
@@ -5661,6 +6547,7 @@ function drawIcon3(c, ic, col) {
 //  RENDER 4 — quest objects, quest monsters, quest item icons
 // ================================================================
 function drawObject4(o, sx, sy, tm) {
+  if (drawObject5(o, sx, sy, tm)) return true;
   const c = vc, s = TS, cx = sx + s * o.w / 2, by = sy + s * o.h, d = o.def;
   if (o.kind === 'bank_chest') { shadow(c, cx, by - 3, s * 0.45); c.fillStyle = '#6a4424'; c.fillRect(cx - s * 0.4, by - s * 0.6, s * 0.8, s * 0.5); c.fillStyle = '#8a5a30'; c.beginPath(); c.moveTo(cx - s * 0.42, by - s * 0.6); c.quadraticCurveTo(cx, by - s * 0.92, cx + s * 0.42, by - s * 0.6); c.fill(); c.fillStyle = '#c8a040'; c.fillRect(cx - s * 0.42, by - s * 0.62, s * 0.84, s * 0.06); c.fillRect(cx - s * 0.06, by - s * 0.55, s * 0.12, s * 0.16); c.fillRect(cx - s * 0.32, by - s * 0.6, s * 0.06, s * 0.5); c.fillRect(cx + s * 0.26, by - s * 0.6, s * 0.06, s * 0.5); return true; }
   if (o.kind === 'fenna_cottage') { shadow(c, cx, by - 4, s * 0.95); c.fillStyle = '#7a6040'; c.fillRect(cx - s * 0.85, by - s * 1.0, s * 1.7, s * 0.95); poly(c, [cx - s, by - s * 0.95, cx, by - s * 1.75, cx + s, by - s * 0.95], '#5a7a3a'); c.fillStyle = '#2a1a0a'; c.fillRect(cx - s * 0.2, by - s * 0.55, s * 0.4, s * 0.5); c.fillStyle = '#e8c860'; c.fillRect(cx + s * 0.4, by - s * 0.75, s * 0.25, s * 0.2); return true; }
@@ -5730,6 +6617,7 @@ const BEAST_LOOK = {
 };
 const SPIRIT_LOOK = { skin: '#cfe8f0', hair: '#e8f4f8', top: '#a8d0e0', legs: '#a8d0e0', robe: true, eye: '#3ff', staff: '#bfe8ff' };
 function drawMonster4(m, rx, ry, tm, a) {
+  if (drawMonster5(m, rx, ry, tm, a)) return true;
   const d = m.def;
   const [sx, sy] = toScreen(rx, ry);
   const cx = sx + TS * m.w / 2, by = sy + TS * m.h - TS * 0.08, c = vc;
@@ -5748,6 +6636,7 @@ function drawMonster4(m, rx, ry, tm, a) {
 }
 
 function drawIcon4(c, ic, col) {
+  if (drawIcon5(c, ic, col)) return true;
   const P2 = (pts, f) => poly(c, pts, f);
   switch (ic.k) {
     case 'package': c.fillStyle = col; c.fillRect(7, 11, 22, 17); c.fillStyle = shadeCol(col, -0.25); c.fillRect(7, 11, 22, 4); c.shadowColor = 'transparent'; c.fillStyle = '#e8dcb8'; c.fillRect(16, 11, 4, 17); circ(c, 18, 20, 3.5, '#a82a2a'); return true;
@@ -5762,6 +6651,260 @@ function drawIcon4(c, ic, col) {
 
 TILE_COL[T.ICE] = ['#b8d4e4', '#b0cede', '#bed8e8', '#aac8da'];
 MINI_COL[T.ICE] = '#b8d4e4';
+// ================================================================
+//  RENDER 5 — Christmas decorations, snow, the Ember Pit creatures
+// ================================================================
+function drawObject5(o, sx, sy, tm) {
+  const c = vc, s = TS, cx = sx + s * o.w / 2, by = sy + s * o.h;
+  if (drawObject6(o, sx, sy, tm)) return true;
+  if (o.kind === 'war_altar') {
+    shadow(c, cx, by - 3, s * 0.9);
+    c.fillStyle = '#8a8478'; c.fillRect(cx - s * 0.9, by - s * 0.55, s * 1.8, s * 0.5); c.fillStyle = '#a8a294'; c.fillRect(cx - s * 0.95, by - s * 0.65, s * 1.9, s * 0.14);
+    c.fillStyle = '#c8141a'; c.fillRect(cx - s * 0.5, by - s * 0.65, s * 1.0, s * 0.35);
+    poly(c, [cx - s * 0.12, by - s * 0.66, cx + s * 0.12, by - s * 0.66, cx + s * 0.06, by - s * 1.35, cx - s * 0.06, by - s * 1.35], '#d8d0c0');
+    c.fillStyle = '#d8d0c0'; c.fillRect(cx - s * 0.32, by - s * 1.12, s * 0.64, s * 0.1);
+    c.globalAlpha = 0.25 + 0.15 * Math.sin(tm / 400); circ(c, cx, by - s * 1.0, s * 0.5, '#ffe27a'); c.globalAlpha = 1;
+    return true;
+  }
+  if (o.kind === 'war_fire') {
+    shadow(c, cx, by - 3, s * 0.42);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; circ(c, cx + Math.cos(a) * s * 0.34, by - s * 0.2 + Math.sin(a) * s * 0.12, s * 0.09, '#77716a'); }
+    c.strokeStyle = '#5a3a1a'; c.lineWidth = 4; c.beginPath(); c.moveTo(cx - s * 0.22, by - s * 0.15); c.lineTo(cx + s * 0.22, by - s * 0.3); c.moveTo(cx + s * 0.22, by - s * 0.15); c.lineTo(cx - s * 0.22, by - s * 0.3); c.stroke(); c.lineWidth = 1;
+    const f = 0.8 + 0.2 * Math.sin(tm / 90);
+    poly(c, [cx - s * 0.2, by - s * 0.25, cx, by - s * (0.75 * f), cx + s * 0.2, by - s * 0.25], '#ff7a1a'); poly(c, [cx - s * 0.1, by - s * 0.25, cx, by - s * (0.52 * f), cx + s * 0.1, by - s * 0.25], '#ffe23a');
+    return true;
+  }
+  if (o.kind === 'boss_portal') {
+    const col = o.col || '#9cf';
+    c.fillStyle = '#6a6458'; c.fillRect(cx - s * 0.45, by - s * 1.25, s * 0.12, s * 1.2); c.fillRect(cx + s * 0.33, by - s * 1.25, s * 0.12, s * 1.2);
+    c.beginPath(); c.arc(cx, by - s * 1.2, s * 0.45, Math.PI, 0); c.lineWidth = s * 0.12; c.strokeStyle = '#6a6458'; c.stroke(); c.lineWidth = 1;
+    c.save(); c.beginPath(); c.ellipse(cx, by - s * 0.7, s * 0.33, s * 0.62, 0, 0, Math.PI * 2); c.clip();
+    c.fillStyle = col; c.globalAlpha = 0.75; c.fillRect(cx - s * 0.4, by - s * 1.4, s * 0.8, s * 1.4);
+    c.globalAlpha = 0.5; for (let i = 0; i < 3; i++) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(cx, by - s * 0.7, s * (0.1 + ((tm / 900 + i / 3) % 1) * 0.5), 0, Math.PI * 2); c.stroke(); }
+    c.restore(); c.globalAlpha = 1; c.lineWidth = 1;
+    c.font = '600 ' + Math.max(9, Math.round(s * 0.24)) + 'px Rubik, sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = '#000'; c.strokeText(o.label, cx, by + s * 0.25); c.fillStyle = '#fff'; c.fillText(o.label, cx, by + s * 0.25); c.lineWidth = 1;
+    return true;
+  }
+  if (o.kind === 'retreat_banner') {
+    c.fillStyle = '#5a3a1a'; c.fillRect(cx - 2, by - s * 1.5, 4, s * 1.45);
+    poly(c, [cx + 2, by - s * 1.45, cx + s * 0.5, by - s * 1.45, cx + s * 0.5, by - s * 0.8, cx + s * 0.26, by - s * 0.92, cx + 2, by - s * 0.8], '#8a1a1a');
+    circ(c, cx + s * 0.26, by - s * 1.18, s * 0.1, '#e8c040'); return true;
+  }
+  if (o.kind === 'xmas_tree') {
+    shadow(c, cx, by - 3, s * 0.5);
+    c.fillStyle = '#5a3a1a'; c.fillRect(cx - s * 0.07, by - s * 0.3, s * 0.14, s * 0.28);
+    [[0.95, 0.55], [0.75, 0.42], [0.55, 0.3]].forEach(([h, w], i) => poly(c, [cx - s * w, by - s * (0.25 + i * 0.32), cx + s * w, by - s * (0.25 + i * 0.32), cx, by - s * (0.25 + i * 0.32) - s * h * 0.62], i % 2 ? '#1e6a2a' : '#247a32'));
+    const cols = ['#ff3a3a', '#ffd23a', '#3ab0ff', '#ff7aff', '#7aff7a'];
+    for (let i = 0; i < 14; i++) { const t = i / 14, yy = by - s * (0.3 + t * 0.95), xx = cx + Math.sin(i * 2.4) * s * 0.45 * (1 - t); c.globalAlpha = 0.55 + 0.45 * Math.sin(tm / 300 + i); circ(c, xx, yy, s * 0.045, cols[i % 5]); }
+    c.globalAlpha = 1;
+    const st = by - s * 1.42; poly(c, [cx, st - s * 0.12, cx + s * 0.04, st - s * 0.03, cx + s * 0.12, st - s * 0.02, cx + s * 0.05, st + s * 0.03, cx + s * 0.08, st + s * 0.12, cx, st + s * 0.06, cx - s * 0.08, st + s * 0.12, cx - s * 0.05, st + s * 0.03, cx - s * 0.12, st - s * 0.02, cx - s * 0.04, st - s * 0.03], '#ffe23a');
+    [[-0.35, '#d0141a', '#e8c040'], [0.3, '#2a5ad8', '#fff'], [0.02, '#2a9a3a', '#d0141a']].forEach(([dx, a, b]) => { c.fillStyle = a; c.fillRect(cx + s * dx - s * 0.11, by - s * 0.2, s * 0.22, s * 0.18); c.fillStyle = b; c.fillRect(cx + s * dx - s * 0.02, by - s * 0.2, s * 0.04, s * 0.18); });
+    return true;
+  }
+  const d = o.def;
+  if (d.type !== 'qobj') return false;
+  switch (d.q) {
+    case 'snow': ell(c, cx, by - s * 0.2, s * 0.42, s * 0.22, '#e8f0f8'); ell(c, cx - s * 0.1, by - s * 0.3, s * 0.25, s * 0.16, '#ffffff'); ell(c, cx + s * 0.15, by - s * 0.24, s * 0.18, s * 0.12, '#f4f8ff'); return true;
+    case 'present': {
+      ell(c, cx, by - s * 0.2, s * 0.4, s * 0.2, '#e8f0f8');
+      const show = P && qStage('xmas') === 1 && !P.qdata.presents.includes(o.pidx);
+      if (show || (P && qStage('xmas') < 1)) { c.fillStyle = '#d0141a'; c.fillRect(cx - s * 0.12, by - s * 0.42, s * 0.24, s * 0.2); c.fillStyle = '#e8c040'; c.fillRect(cx - s * 0.02, by - s * 0.42, s * 0.04, s * 0.2); }
+      ell(c, cx, by - s * 0.18, s * 0.36, s * 0.14, '#ffffff');
+      if (show) { c.globalAlpha = 0.5 + 0.5 * Math.sin(tm / 200); circ(c, cx + s * 0.18, by - s * 0.5, s * 0.05, '#fff'); c.globalAlpha = 1; }
+      return true;
+    }
+    case 'pit': {
+      ell(c, cx, by - s * 0.9, s * 0.95, s * 0.75, '#2a1a10');
+      const g = 0.6 + 0.4 * Math.sin(tm / 160);
+      ell(c, cx, by - s * 0.9, s * 0.75, s * 0.55, 'rgb(255,' + Math.floor(80 + 70 * g) + ',20)');
+      ell(c, cx, by - s * 0.92, s * 0.45, s * 0.3, '#ffe27a');
+      c.globalAlpha = 0.22 * g; circ(c, cx, by - s, s * 1.6, '#ff6a1a'); c.globalAlpha = 1;
+      for (let i = 0; i < 4; i++) { const t = (tm / 600 + i / 4) % 1; c.globalAlpha = 1 - t; circ(c, cx + Math.sin(i * 1.7 + tm / 500) * s * 0.4, by - s - t * s * 1.2, 3, '#ffb21a'); }
+      c.globalAlpha = 1; return true;
+    }
+    case 'pitexit': c.strokeStyle = '#a8804a'; c.lineWidth = 3; c.beginPath(); c.moveTo(cx, sy - s * 0.5); c.lineTo(cx, by - 4); c.stroke(); c.lineWidth = 1; circ(c, cx, by - 4, 4, '#a8804a'); return true;
+  }
+  return false;
+}
+
+const PIT_LOOK = {
+  lavabrute: { sc: 1.8, skin: '#3a2a24', hair: '#3a2a24', top: '#2a1e1a', legs: '#2a1e1a', eye: '#ff8a1a' },
+  obsarcher: { sc: 1.25, skin: '#1e1a24', hair: '#ff5a1a', top: '#2a2430', legs: '#1a1620', eye: '#ffb21a', weapon: { k: 'bow', c: '#5a3a8a' } },
+  flameshaman: { sc: 1.3, skin: '#5a2a1a', hair: '#ffb21a', top: '#9a2a0a', legs: '#6a1a0a', robe: true, eye: '#fff27a', staff: '#ffb21a' },
+  infernus: { sc: 3.3, skin: '#4a1e10', hair: '#ff7a1a', top: '#3a1408', legs: '#2a0e06', eye: '#fff27a', horns: true },
+};
+function drawMonster5(m, rx, ry, tm, a) {
+  if (drawMonster6(m, rx, ry, tm, a)) return true;
+  const d = m.def, k = d.draw;
+  const [sx, sy] = toScreen(rx, ry);
+  const cx = sx + TS * m.w / 2, by = sy + TS * m.h - TS * 0.08, c = vc, s = TS;
+  if (k === 'dummy') {
+    shadow(c, cx, by - 2, s * 0.3);
+    c.fillStyle = '#6a4a2a'; c.fillRect(cx - 2, by - s * 1.1, 4, s * 1.1);
+    c.fillStyle = '#c8a86a'; c.fillRect(cx - s * 0.2, by - s * 0.95, s * 0.4, s * 0.5); c.fillRect(cx - s * 0.42, by - s * 0.88, s * 0.84, s * 0.1);
+    circ(c, cx, by - s * 1.12, s * 0.15, '#c8a86a');
+    c.strokeStyle = '#c8141a'; c.lineWidth = 2; c.beginPath(); c.arc(cx, by - s * 0.7, s * 0.12, 0, Math.PI * 2); c.stroke(); circ(c, cx, by - s * 0.7, 2, '#c8141a'); c.lineWidth = 1;
+    return true;
+  }
+  if (k === 'emberbat') {
+    const fy = by - s * 0.7 + Math.sin(tm / 120 + m.uid) * 4, fl = Math.sin(tm / 60) * 0.5;
+    shadow(c, cx, by - 2, s * 0.25);
+    poly(c, [cx, fy, cx - s * 0.45, fy - s * (0.2 + fl * 0.3), cx - s * 0.2, fy + s * 0.08], '#7a1a0a');
+    poly(c, [cx, fy, cx + s * 0.45, fy - s * (0.2 + fl * 0.3), cx + s * 0.2, fy + s * 0.08], '#7a1a0a');
+    circ(c, cx, fy, s * 0.13, '#c83a1a'); circ(c, cx - 3, fy - 2, 1.6, '#ffe23a'); circ(c, cx + 3, fy - 2, 1.6, '#ffe23a');
+    return true;
+  }
+  if (k === 'crawler' || k === 'spawnling' || k === 'healer') {
+    const sc = k === 'crawler' ? 0.42 : k === 'healer' ? 0.32 : 0.28, wob = Math.sin(tm / 180 + m.uid) * 0.04;
+    shadow(c, cx, by - 2, s * sc);
+    if (k === 'healer') { c.globalAlpha = 0.3 + 0.2 * Math.sin(tm / 150); circ(c, cx, by - s * 0.35, s * 0.45, '#ffb21a'); c.globalAlpha = 1; }
+    ell(c, cx, by - s * sc * 0.8, s * (sc + wob), s * (sc * 0.8 - wob), k === 'healer' ? '#ffb21a' : '#9a2a0a');
+    ell(c, cx - s * 0.05, by - s * sc, s * sc * 0.55, s * sc * 0.4, k === 'healer' ? '#fff27a' : '#ff6a1a');
+    circ(c, cx - s * 0.08, by - s * sc * 1.05, 2, '#ffe23a'); circ(c, cx + s * 0.08, by - s * sc * 1.05, 2, '#ffe23a');
+    return true;
+  }
+  const L = PIT_LOOK[k];
+  if (!L) return false;
+  if (k === 'lavabrute' || k === 'infernus') {
+    const g = 0.5 + 0.5 * Math.sin(tm / 200 + m.uid);
+    c.globalAlpha = 0.25 + 0.15 * g; circ(c, cx, by - s * L.sc * 0.5, s * L.sc * 0.55, '#ff5a1a'); c.globalAlpha = 1;
+  }
+  if (k === 'infernus' && m.tele) {
+    const col = m.tele.style === 'magic' ? '#c88aff' : m.tele.style === 'ranged' ? '#ffb21a' : '#ff3a2a';
+    const t = Math.min(1, (performance.now() - m.tele.start) / 1500);
+    c.globalAlpha = 0.25 + 0.35 * t; circ(c, cx, by - s * 1.6, s * (1.2 + t * 0.8), col); c.globalAlpha = 1;
+  }
+  drawHumanoid(c, cx, by, s * L.sc, L, a);
+  if (k === 'lavabrute' || k === 'infernus') {
+    c.strokeStyle = '#ff7a1a'; c.lineWidth = k === 'infernus' ? 3 : 2; c.globalAlpha = 0.8;
+    for (let i = 0; i < 4; i++) { const yy = by - s * L.sc * (0.25 + i * 0.13); c.beginPath(); c.moveTo(cx - s * L.sc * 0.1, yy); c.lineTo(cx + s * L.sc * 0.05 * (i % 2 ? 1 : -1), yy - s * 0.15); c.stroke(); }
+    c.globalAlpha = 1; c.lineWidth = 1;
+  }
+  return true;
+}
+
+function drawIcon5(c, ic, col) {
+  switch (ic.k) {
+    case 'santahat': poly(c, [6, 26, 30, 26, 27, 10, 14, 6], col); c.shadowColor = 'transparent'; c.fillStyle = ic.d; c.fillRect(5, 24, 26, 6); circ(c, 28, 9, 4, ic.d); return true;
+    case 'partyhat': poly(c, [5, 28, 31, 28, 31, 14, 26, 20, 22, 9, 18, 18, 14, 9, 10, 20, 5, 14], col); c.shadowColor = 'transparent'; c.strokeStyle = 'rgba(0,0,0,.35)'; c.strokeRect(5.5, 24.5, 25, 3.5); return true;
+    case 'cracker': c.fillStyle = col; c.fillRect(9, 14, 18, 9); poly(c, [3, 12, 9, 14, 9, 23, 3, 25], col); poly(c, [33, 12, 27, 14, 27, 23, 33, 25], col); c.shadowColor = 'transparent'; c.fillStyle = ic.d; c.fillRect(9, 17, 18, 3); return true;
+    case 'snowball': circ(c, 18, 19, 10, '#dde8f4'); circ(c, 16, 17, 8, col); circ(c, 14, 14, 2.5, '#fff'); return true;
+    case 'gingerbread': c.fillStyle = col; circ(c, 18, 9, 5, col); c.fillRect(13, 13, 10, 11); poly(c, [13, 14, 6, 19, 8, 22, 13, 19], col); poly(c, [23, 14, 30, 19, 28, 22, 23, 19], col); poly(c, [13, 23, 9, 31, 13, 32, 17, 24], col); poly(c, [23, 23, 27, 31, 23, 32, 19, 24], col); c.shadowColor = 'transparent'; circ(c, 16, 8, 1, '#fff'); circ(c, 20, 8, 1, '#fff'); circ(c, 18, 16, 1.2, '#d0141a'); circ(c, 18, 20, 1.2, '#2a9a3a'); return true;
+    case 'present': c.fillStyle = col; c.fillRect(8, 13, 20, 16); c.shadowColor = 'transparent'; c.fillStyle = ic.d; c.fillRect(16, 13, 4, 16); c.fillRect(8, 19, 20, 4); ell(c, 14, 11, 4, 3, ic.d); ell(c, 22, 11, 4, 3, ic.d); return true;
+  }
+  return false;
+}
+
+// ---------- falling snow ----------
+const flakes = [];
+function drawWeather() {
+  if (!XMAS_SEASON || !snowOn || !P) return;
+  const a = areaAt(P.x, P.y); if (a.cave) return;
+  const c = vc;
+  c.fillStyle = 'rgba(225,235,250,0.10)'; c.fillRect(0, 0, VW, VH);
+  const want = Math.floor(VW * VH / 6000);
+  while (flakes.length < want) flakes.push({ x: Math.random() * VW, y: Math.random() * VH, r: 1 + Math.random() * 2.2, v: 0.4 + Math.random() * 0.9, ph: Math.random() * 6 });
+  if (flakes.length > want) flakes.length = want;
+  const t = performance.now() / 1000;
+  c.fillStyle = 'rgba(255,255,255,0.9)';
+  for (const f of flakes) {
+    f.y += f.v; f.x += Math.sin(t + f.ph) * 0.35;
+    if (f.y > VH + 4) { f.y = -4; f.x = Math.random() * VW; }
+    if (f.x < -4) f.x = VW + 4; else if (f.x > VW + 4) f.x = -4;
+    c.beginPath(); c.arc(f.x, f.y, f.r, 0, Math.PI * 2); c.fill();
+  }
+}
+// ================================================================
+//  RENDER 6 — the Sunken Vault, Temple of Shadows, Ancient obelisk
+// ================================================================
+const CRYSTAL_COLS = ['#ff4a4a', '#4a8aff', '#4aff7a', '#ffe23a'];
+function drawObject6(o, sx, sy, tm) {
+  const c = vc, s = TS, cx = sx + s * o.w / 2, by = sy + s * o.h, k = o.kind;
+  if (k === 'raid_crystal') {
+    const col = CRYSTAL_COLS[o.ci], lit = o.litUntil > tick;
+    shadow(c, cx, by - 3, s * 0.3);
+    if (lit) { c.globalAlpha = 0.45; circ(c, cx, by - s * 0.55, s * 0.75, col); c.globalAlpha = 1; }
+    poly(c, [cx, by - s * 1.1, cx + s * 0.25, by - s * 0.55, cx, by - s * 0.08, cx - s * 0.25, by - s * 0.55], lit ? '#fff' : shadeCol(col, -0.35));
+    poly(c, [cx, by - s * 1.0, cx + s * 0.16, by - s * 0.55, cx, by - s * 0.18, cx - s * 0.16, by - s * 0.55], lit ? col : shadeCol(col, -0.15));
+    return true;
+  }
+  if (k === 'raid_chest') {
+    shadow(c, cx, by - 3, s * 0.8);
+    c.fillStyle = '#2a4a4a'; c.fillRect(cx - s * 0.8, by - s * 0.7, s * 1.6, s * 0.62);
+    c.fillStyle = '#3a6a6a'; c.beginPath(); c.moveTo(cx - s * 0.82, by - s * 0.7); c.quadraticCurveTo(cx, by - s * 1.15, cx + s * 0.82, by - s * 0.7); c.fill();
+    c.fillStyle = '#e8c040'; c.fillRect(cx - s * 0.82, by - s * 0.72, s * 1.64, s * 0.06); c.fillRect(cx - s * 0.07, by - s * 0.62, s * 0.14, s * 0.18);
+    if (P && P.raid && P.raid.room >= 5 && !P.raid.looted) { c.globalAlpha = 0.3 + 0.2 * Math.sin(tm / 200); circ(c, cx, by - s * 0.6, s * 1.1, '#c050ff'); c.globalAlpha = 1; }
+    return true;
+  }
+  if (k === 'raid_exit') { c.strokeStyle = '#a8804a'; c.lineWidth = 3; c.beginPath(); c.moveTo(cx, sy - s * 0.5); c.lineTo(cx, by - 4); c.stroke(); c.lineWidth = 1; circ(c, cx, by - 4, 4, '#a8804a'); return true; }
+  if (k === 'raid_pillar') {
+    shadow(c, cx, by - 3, s * 0.4);
+    c.fillStyle = '#4a5a5a'; c.fillRect(cx - s * 0.28, by - s * 1.7, s * 0.56, s * 1.65);
+    c.fillStyle = '#5a6e6e'; c.fillRect(cx - s * 0.36, by - s * 1.78, s * 0.72, s * 0.14); c.fillRect(cx - s * 0.36, by - s * 0.2, s * 0.72, s * 0.14);
+    c.fillStyle = '#2ac8b0'; c.globalAlpha = 0.5; circ(c, cx - s * 0.1, by - s * 1.1, 2, '#2ac8b0'); circ(c, cx + s * 0.12, by - s * 0.7, 2.5, '#5ae8d0'); c.globalAlpha = 1;
+    return true;
+  }
+  if (k === 'shadow_altar') {
+    shadow(c, cx, by - 3, s * 0.9);
+    c.fillStyle = '#1a1622'; c.fillRect(cx - s * 0.9, by - s * 0.6, s * 1.8, s * 0.55); c.fillStyle = '#2a2436'; c.fillRect(cx - s * 0.95, by - s * 0.7, s * 1.9, s * 0.14);
+    const open = qDone('curses') || qStage('curses') >= 3;
+    c.globalAlpha = open ? 0.35 + 0.2 * Math.sin(tm / 300) : 0.12; circ(c, cx, by - s * 0.9, s * 0.7, '#8a3ae8'); c.globalAlpha = 1;
+    circ(c, cx, by - s * 0.95, s * 0.14, open ? '#c88aff' : '#3a2a4a');
+    return true;
+  }
+  if (k === 'ancient_obelisk') {
+    shadow(c, cx, by - 3, s * 0.4);
+    poly(c, [cx - s * 0.3, by - s * 0.08, cx + s * 0.3, by - s * 0.08, cx + s * 0.18, by - s * 1.9, cx, by - s * 2.2, cx - s * 0.18, by - s * 1.9], '#3a3448');
+    const done = qDone('ancients');
+    DIAMONDS.forEach(([dk, , col], i) => circ(c, cx + (i % 2 ? s * 0.09 : -s * 0.09), by - s * (0.7 + Math.floor(i / 2) * 0.45), s * 0.07, done || (P && invHas('diamond_' + dk)) ? col : '#1a1622'));
+    if (done) { c.globalAlpha = 0.25 + 0.15 * Math.sin(tm / 350); circ(c, cx, by - s * 1.2, s * 0.8, '#b07aff'); c.globalAlpha = 1; }
+    return true;
+  }
+  return false;
+}
+const VAULT_LOOK = {
+  drowned: { sc: 1.1, skin: '#7a9a8a', hair: '#2a3a3a', top: '#3a5a5a', legs: '#2a4040', eye: '#5ae8d0', helm: { k: 'full_helm', c: '#3a6a6a', d: '#2a4a4a' }, weapon: { k: 'scimitar', c: '#6a9a9a' } },
+  tidemage: { sc: 1.05, skin: '#7a9a8a', hair: '#cde', top: '#1a4a7a', legs: '#143a5a', robe: true, eye: '#5ae8d0', staff: '#4a8aff' },
+  drownedknight: { sc: 2.0, skin: '#6a8a7a', hair: '#1a2a2a', top: '#2a5050', legs: '#1e3a3a', eye: '#5ae8d0', helm: { k: 'full_helm', c: '#2a6a6a', d: '#1a3a3a' }, weapon: { k: '2h', c: '#7ab0b0' }, shield: { c: '#2a6a6a', d: '#5ae8d0' } },
+  shadowpriest: { sc: 1.2, skin: '#3a2a4a', hair: '#000', top: '#1a1022', legs: '#120a18', robe: true, eye: '#c88aff', hat: '#0e0812', staff: '#8a3ae8' },
+};
+function drawMonster6(m, rx, ry, tm, a) {
+  const d = m.def, k = d.draw;
+  const [sx, sy] = toScreen(rx, ry);
+  const cx = sx + TS * m.w / 2, by = sy + TS * m.h - TS * 0.08, c = vc, s = TS;
+  if (VAULT_LOOK[k]) { const L = VAULT_LOOK[k]; drawHumanoid(c, cx, by, s * L.sc, L, a); return true; }
+  if (k === 'guardian') {
+    const g = 0.5 + 0.5 * Math.sin(tm / 220 + m.uid);
+    c.globalAlpha = 0.3 + 0.15 * g; circ(c, cx, by - s * 0.7, s * 0.8, d.col); c.globalAlpha = 1;
+    drawHumanoid(c, cx, by, s * 1.3, { skin: shadeCol(d.col, -0.2), hair: d.col, top: shadeCol(d.col, -0.4), legs: shadeCol(d.col, -0.5), robe: true, eye: '#fff', horns: true }, a);
+    return true;
+  }
+  if (k === 'sentinel') {
+    shadow(c, cx, by - 3, s * 0.8);
+    drawHumanoid(c, cx, by, s * 2.0, { skin: '#c88a7a', hair: '#c88a7a', top: '#b06a5a', legs: '#9a5a4a', eye: d.col, helm: { k: 'full_helm', c: '#c88a7a', d: '#9a5a4a' }, weapon: m.type === 'sentinel_bow' ? { k: 'bow', c: d.col } : null, staff: m.type === 'sentinel_staff' ? d.col : null }, a);
+    return true;
+  }
+  if (k === 'olmhead') {
+    const st = m.olmStyle, eye = st === 'ranged' ? '#2ac870' : '#4a8aff';
+    c.fillStyle = '#3a4a48'; c.beginPath(); c.ellipse(cx, by - s * 1.4, s * 1.45, s * 1.35, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#4a5c58'; c.beginPath(); c.ellipse(cx, by - s * 1.5, s * 1.2, s * 1.1, 0, 0, Math.PI * 2); c.fill();
+    for (let i = 0; i < 5; i++) circ(c, cx - s + i * s * 0.5, by - s * 2.45 + Math.sin(i) * 4, s * 0.12, '#2ac8b0');
+    c.globalAlpha = 0.45 + 0.35 * Math.sin(tm / 180); circ(c, cx - s * 0.45, by - s * 1.6, s * 0.32, eye); circ(c, cx + s * 0.45, by - s * 1.6, s * 0.32, eye); c.globalAlpha = 1;
+    circ(c, cx - s * 0.45, by - s * 1.6, s * 0.14, '#fff'); circ(c, cx + s * 0.45, by - s * 1.6, s * 0.14, '#fff');
+    c.fillStyle = '#1a2422'; c.fillRect(cx - s * 0.55, by - s * 0.95, s * 1.1, s * 0.22);
+    if (typeof olmShielded === 'function' && olmShielded()) { c.globalAlpha = 0.18; circ(c, cx, by - s * 1.4, s * 1.7, '#2ac8b0'); c.globalAlpha = 1; }
+    return true;
+  }
+  if (k === 'olmhand') {
+    const left = m.type === 'olm_lhand', col = left ? '#4a8a9a' : '#3a9a7a', clench = m.swing && performance.now() - m.swing < 600;
+    shadow(c, cx, by - 3, s * 0.7);
+    c.fillStyle = '#3a4a48'; c.fillRect(cx - s * 0.6, by - s * 1.0, s * 1.2, s * 0.75);
+    for (let i = 0; i < 4; i++) { c.fillStyle = '#4a5c58'; c.fillRect(cx - s * 0.6 + i * s * 0.31, by - s * (clench ? 1.15 : 1.55), s * 0.24, s * (clench ? 0.25 : 0.6)); }
+    c.globalAlpha = 0.5 + 0.3 * Math.sin(tm / 200); circ(c, cx, by - s * 0.65, s * 0.22, col); c.globalAlpha = 1;
+    return true;
+  }
+  return false;
+}
 // ================================================================
 //  UI — input, menus, tabs, windows, dialogue, quests
 // ================================================================
@@ -5826,6 +6969,7 @@ function optionsAt(tx, ty) {
     if (e.kind === 'bot') {
       const tag = nameTag(e.name, '#fff') + nameTag('  (level-' + e.cmb + ')', lvlColor(e.cmb));
       if (isWild(e.y) && isWild(P.y)) opts.push({ h: 'Attack ' + tag, f: () => setIntent({ type: 'attack', target: e }) });
+      if (invHas('snowball') && !isWild(P.y)) opts.push({ h: 'Pelt ' + tag, f: () => peltBot(e) });
       opts.push({ h: 'Talk-to ' + tag, f: () => { botChat(e, pick(['hi', 'hey ' + P.name.toLowerCase(), 'sup', 'busy sorry', 'wanna buy lobbies?', 'lol hi', 'go away', 'nice gear'])); } });
       opts.push({ h: 'Follow ' + tag, f: () => walkTo(e.x, e.y) });
       return;
@@ -6033,7 +7177,7 @@ function tabEquip() {
     '<p class="sub">Click an item to remove it.</p>';
 }
 function tabPrayer() {
-  return '<p class="sub">Prayer points: ' + Math.ceil(P.pray) + ' / ' + lvl('prayer') + '</p><div class="prayers">' + PRAYERS.map(p => {
+  return '<p class="sub">Prayer points: ' + Math.ceil(P.pray) + ' / ' + lvl('prayer') + (qDone('curses') ? ' &middot; ' + (prayerBook() === 'curses' ? '<b style="color:#b07aff">Curses</b>' : 'Standard prayers') : '') + '</p><div class="prayers">' + PRAYERS.filter(p => (p.book || 'normal') === prayerBook()).map(p => {
     const ok = lvl('prayer') >= p.lvl && (!p.quest || P.quests[p.quest] >= 99);
     return '<button class="pr' + (P.prayers.includes(p.id) ? ' on' : '') + (ok ? '' : ' locked') + '" data-pr="' + p.id + '" title="' + esc(p.name + ' (level ' + p.lvl + '): ' + p.ex) + '"><b>' + p.lvl + '</b>' + esc(p.name) + '</button>';
   }).join('') + '</div><p class="sub">Bury bones to train Prayer. Recharge at any altar.</p>';
@@ -6041,7 +7185,7 @@ function tabPrayer() {
 function tabMagic() {
   const runeLine = RUNES.map(([id]) => [id, invCount(id)]).filter(([, n]) => n > 0).map(([id, n]) => '<span class="rc"><img src="' + iconURL(id, false, 20) + '" alt="">' + qtyText(n)[0] + '</span>').join('');
   return '<p class="sub">Magic level ' + lvl('magic') + (hasStaff() ? ' &middot; staff wielded' : '') + '</p><div class="runes">' + (runeLine || '<span class="sub">No runes. Aldric in Ashby sells them.</span>') + '</div>' +
-    '<div class="spells">' + SPELLS.map(sp => {
+    (qDone('ancients') ? '<p class="sub">Spellbook: <b>' + (spellBook() === 'ancient' ? 'Ancient Magicks' : 'Standard') + '</b> (switch at the Ancient obelisk or the Altar of War)</p>' : '') + '<div class="spells">' + bookSpells().map(sp => {
       const lock = lvl('magic') < sp.lvl, no = !lock && !hasRunes(sp);
       const on = P.autocast === sp.id || castSel === sp.id;
       return '<button class="spl' + (lock ? ' locked' : no ? ' norune' : '') + (on ? ' on' : '') + '" data-sp="' + sp.id + '"><b>' + sp.lvl + '</b>' + esc(sp.name) + '</button>';
@@ -6055,7 +7199,7 @@ function clearCast() { if (castSel) { castSel = null; refreshUI(); } }
 function tabSettings() {
   return '<h3>Options</h3><button class="wide on" id="btn_code">Backup code: move your character to another device</button><label class="row">Zoom <input type="range" id="zoom" min="22" max="72" value="' + TS + '"></label>' +
     '<label class="row">XP rate <select id="xprate">' + [1, 2, 5, 10, 25].map(r => '<option value="' + r + '"' + (P.xpRate === r ? ' selected' : '') + '>' + r + 'x' + (r === 1 ? ' (classic)' : '') + '</option>').join('') + '</select></label>' +
-    '<button class="wide' + (dayNightOn ? ' on' : '') + '" id="btn_dn">Day and night cycle: ' + (dayNightOn ? 'On' : 'Off') + '</button>' +
+    (XMAS_SEASON ? '<button class="wide' + (snowOn ? ' on' : '') + '" id="btn_snow">Snow: ' + (snowOn ? 'On' : 'Off') + '</button>' : '') + '<button class="wide' + (dayNightOn ? ' on' : '') + '" id="btn_dn">Day and night cycle: ' + (dayNightOn ? 'On' : 'Off') + '</button>' +
     '<button class="wide' + (P.run ? ' on' : '') + '" id="btn_run">Run: ' + (P.run ? 'On' : 'Off') + ' (' + Math.floor(P.energy) + '% energy)</button>' +
     '<button class="wide" id="btn_save">Save game</button><button class="wide" id="btn_map">World map</button><button class="wide" id="btn_help">How to play</button><button class="wide danger" id="btn_reset">Start a new character</button>' +
     '<p class="sub">Time played: ' + Math.floor(P.played * 0.6 / 3600) + 'h ' + Math.floor(P.played * 0.6 / 60) % 60 + 'm. Progress saves in this browser every 30 seconds.</p>';
@@ -6101,6 +7245,7 @@ function bindTab(tab) {
     $('xprate').onchange = e => { P.xpRate = +e.target.value; say('XP rate set to ' + P.xpRate + 'x.', '#9f9'); };
     $('btn_save').onclick = () => saveGame();
     $('btn_code').onclick = openSaveCode;
+    if ($('btn_snow')) $('btn_snow').onclick = () => { setSnow(!snowOn); refreshUI(); };
     $('btn_dn').onclick = () => { dayNightOn = !dayNightOn; try { localStorage.setItem('embervale_daynight', dayNightOn ? 'on' : 'off'); } catch (e) { /* storage blocked */ } refreshUI(); };
     $('btn_run').onclick = toggleRun;
     $('btn_map').onclick = openWorldMap;
@@ -6123,6 +7268,7 @@ function invOptions(i) {
   } else if (!it.noted) {
     if (d.potion) o.push({ h: 'Drink ' + tag, f: () => drink(i) });
     if (CLEAN[it.id]) o.push({ h: 'Clean ' + tag, f: () => cleanHerbs(i) });
+    if (it.id === 'christmas_cracker') o.push({ h: 'Pull ' + tag, f: () => pullCracker(i) });
     if (d.maxCape || (d.capeSkill && CAPE_TELE[d.capeSkill])) o.push({ h: 'Teleport ' + tag, f: () => (d.maxCape ? capeTeleMenu(true) : capeTeleport(d.capeSkill)) });
     if (it.id === 'clue_scroll') o.push({ h: 'Read ' + tag, f: readClue });
     if (it.id === 'casket') o.push({ h: 'Open ' + tag, f: () => openCasket(i) });
@@ -6450,6 +7596,11 @@ function openHelp() {
       '<p><b>Varnholm</b>, east of the goblin village, has the <b>Grand Exchange</b> for buying and selling, Kragg the <b>Slayer</b> Master, and shops for <b>Herblore</b> and <b>Crafting</b>. The Slayer Caves are just north of town.</p><p><b>Herblore:</b> clean grimy herbs, add them to vials of water, then add a secondary. <b>Fletching:</b> use a knife on logs, string bows, feather shafts, tip arrows. <b>Crafting:</b> chisel gems, make jewellery at a furnace with a mould, sew hides with a needle and thread, spin flax.</p><p><b>Run energy</b> drains while running and refills when you walk or stand. Click the yellow orb to toggle running. Other adventurers roam the land: in the Wilds, some of them will try to kill you.</p><p><b>Clue scrolls</b> drop from monsters. Read them, dig with a spade or talk to the right person, and win a reward casket.</p>' +
       '<p><b>Runecrafting:</b> mine essence in the Essence Grotto (south-east of Ashby) and click a rune altar to craft runes. <b>Farming:</b> use seeds on herb patches and come back in five minutes. <b>Thieving:</b> pickpocket townsfolk, guards and paladins, or steal from Varnholm\'s market stalls.</p><p><b>Gravebarrows</b> (north of Mossmire Bog): dig on each mound with a spade to fight a brother, then dig on the central tomb for the chest. <b>Warlords\' Halls</b> (cave in the Giants\' Foothills): kill ' + GW_KC + ' of a faction\'s troops to open its general\'s door. Combine three godsword shards and a hilt for a godsword. <b>Duel Arena</b> is east of Varnholm. Back up your save under Options.</p><p><b>Skill capes:</b> reach 99 and buy the cape (with a free hood) from Oren in Varnholm. Each cape has a perk, shown in the Worn tab with its emote and any teleport. Two or more 99s trims your capes; 99 in everything unlocks the Max cape. <b>Bank chests</b> stand at the Gravebarrows, the Duel Arena, the Warlords\' Halls (inside and out), the Essence Grotto, the Slayer Caves and both deep caves.</p>' +
       '<p><b>Quests</b> unlock content: Herblore (The Herbalist\'s Rite), Runecrafting (Rune Mysteries), the Gravebarrows (Grave Matters), the Dark Pit (Into the Dark), dragon smithing (Forge of Embers) and the Warlords\' Halls (The Warlords\' Pact). Click a quest in the Quests tab for its journal: who to talk to, what you need and what to do next.</p>' +
+      '<p><b>The Sunken Vault (raid):</b> enter through the teal portal at the Champion\'s Retreat (combat 90+). Three bot adventurers join you through five rooms: the Flooded Hall, the Crystal Locks (repeat the order the crystals light up), the Drowned Knight (run when he raises his blade), the Twin Sentinels (kill both close together) and Olmathos (destroy its hands first; its eye colour tells you which prayer to use). More points mean a better chance at a purple chest. Dying is safe but costs points.</p>' +
+      '<p><b>Curses and Ancient Magicks:</b> the quests Temple of Shadows (Brother Morthen, Old Ruins) and Secrets of the Ancients (Archmage Velis) unlock a second prayer book and a second spellbook. Switch at the Altar of Shadows, the Ancient obelisk or the Altar of War.</p>' +
+      '<p><b>The Champion\'s Retreat:</b> press Retreat in the top bar (or cast Retreat Teleport) to visit a peaceful island with two bank chests, the Altar of War (restores Prayer, Hitpoints, run energy and special attack), a campfire (+10% combat XP for 15 minutes), combat dummies that show your damage per second, and portals to the bosses. The silver portal takes you back where you were.</p>' +
+      '<p><b>Christmas:</b> Santa is in Ashby square with a quest, Snowfall in Ashby. Afterwards he hands out a Christmas cracker every day of the holidays: pull it next to another adventurer for a partyhat. Gather snowballs from snow piles and pelt other adventurers. Turn the snow off in Options.</p>' +
+      '<p><b>The Ember Pit:</b> climb down into the Emberdeep Cavern and talk to Pitmaster Ignar. Survive 25 waves and defeat Infernus for the Ember cape. Watch Infernus: a raised fist means melee, a stamp means missiles, rearing back means magic. Dying in the pit is safe.</p>' +
       '<p><b>Caves:</b> the Emberdeep Cavern (rope down in Greystone Quarry) has ogres, rock golems and fire giants. The Frostfang Depths (rope down in the Old Ruins) has ice giants, ice trolls, frost wyverns and frost dragons. Werewolves prowl Maplewood, and greater demons haunt Demon\'s Hollow. In the Ashen Wilds, creatures only attack you if your combat level is no higher than theirs.</p>' +
       '<p><b>Death:</b> you keep your 3 most valuable items. Everything else stays where you fell for 10 minutes.</p><p>Scroll to zoom. Click the minimap to walk. Drag items in your pack to rearrange them. Esc closes windows.</p></div>');
   }, 'big');
@@ -7193,12 +8344,13 @@ function applyLayout() {
   labelTabs();
   requestAnimationFrame(() => { resizeView(); if (typeof refreshUI === 'function' && started) refreshUI(true); });
 }
-viewWrapEl.insertAdjacentHTML('beforeend', '<div id="mobbar"><button id="mb_map" title="World map">Map</button><button id="mb_chat" title="Show or hide chat">Chat</button><button id="mb_help" title="How to play">Help</button><button id="mb_save" title="Save">Save</button><button id="mb_backup" title="Backup code">Backup</button>' + (document.fullscreenEnabled ? '<button id="mb_full" title="Full screen">&#x26F6;</button>' : '') + '</div>' +
+viewWrapEl.insertAdjacentHTML('beforeend', '<div id="mobbar"><button id="mb_map" title="World map">Map</button><button id="mb_chat" title="Show or hide chat">Chat</button><button id="mb_help" title="How to play">Help</button><button id="mb_save" title="Save">Save</button><button id="mb_retreat" title="Teleport to the Champion&#39;s Retreat">Retreat</button><button id="mb_backup" title="Backup code">Backup</button>' + (document.fullscreenEnabled ? '<button id="mb_full" title="Full screen">&#x26F6;</button>' : '') + '</div>' +
   '<div id="rotateTip">Turn your phone sideways for a bigger view<button id="rt_x">OK</button></div>');
 $('mb_map').onclick = () => $('hb_map').click();
 $('mb_help').onclick = () => $('hb_help').click();
 $('mb_save').onclick = () => $('hb_save').click();
 $('hb_backup').onclick = $('mb_backup').onclick = () => { if (started) openSaveCode(); else { const b = $('st_restore'); if (b) b.click(); } };
+$('hb_retreat').onclick = $('mb_retreat').onclick = () => { if (started) castRetreat(); };
 $('mb_chat').onclick = () => document.documentElement.classList.toggle('chatoff');
 if ($('mb_full')) $('mb_full').onclick = goFullscreen;
 $('rt_x').onclick = () => { $('rotateTip').classList.remove('show'); try { sessionStorage.setItem('ev_rot', '1'); } catch (e) {} };
@@ -7362,6 +8514,119 @@ function openRestore(existing, go) {
     bindRestore('sr', $('sr_msg'), data => { closeWin(true); go(data); setTimeout(() => { saveGame(true); say('Save restored. Welcome back, ' + data.name + '!', '#0f0'); }, 300); });
   }, 'big start-win');
 }
+// ================================================================
+//  UI 6 — Christmas dialogue, crackers and snowballs, Ember Pit
+// ================================================================
+Object.assign(QTALK, {
+  santa: (n, s) => {
+    const st = qStage('xmas'), o = [];
+    if (st === 0) o.push(['You look worried, Santa.', () => dialog([s('Worried? Ho... ho... no. I\'m ruined! A goblin thief snatched my sack right off the sleigh!'), s('He ran off east towards the goblin village, dropping presents in the snow as he went.'), s('Could you find my presents, and get my sack back? Christmas depends on it!'),
+      { opts: [['I\'ll save Christmas!', () => { qStart('xmas'); P.qdata.presents = []; dialog([s('Bless you! Look for little snowy mounds between here and the goblin village. Five presents in all.')]); }], ['Not right now.', null]] }])]);
+    if (st === 1) o.push(['About the presents...', () => dialog([s('Five presents, dropped in the snow between here and the goblin village. You\'ve found ' + P.qdata.presents.length + ' so far!')])]);
+    if (st === 2) o.push(['About the thief...', () => dialog([s('A goblin, you say? Grumbleknock, I bet. He sulks at the edge of the goblin village. Get my sack back from him!')])]);
+    if (st === 3) o.push([invHas('santas_sack') && invCount('stolen_present') >= 5 ? 'I have your sack and all five presents!' : 'About the sack...', () => {
+      if (!invHas('santas_sack') || invCount('stolen_present') < 5) return dialog([s('I need my sack and all five presents back. You have ' + (invHas('santas_sack') ? 'the sack' : 'no sack') + ' and ' + invCount('stolen_present') + ' presents.')]);
+      dialog([me('Here you go, Santa. Grumbleknock had the sack.'), s('My presents! Ho ho ho! You\'ve saved Christmas!'), me('He said nobody ever gives goblins presents.'), s('...Nobody? Oh, that poor little fellow. That explains everything.'), s('Here, I\'ll wrap something special for him. Would you take it to him?'),
+        { fn: () => { invRemove('santas_sack', 1); invRemove('stolen_present', 5); giveItem('goblin_gift'); qSet('xmas', 4, 'Take Santa\'s gift to Grumbleknock.'); } }]);
+    }]);
+    if (st === 4 && !invHas('goblin_gift')) o.push(['I lost Grumbleknock\'s gift.', () => { giveItem('goblin_gift'); dialog([s('Oh dear! Never mind, I always keep a spare. Here.')]); }]);
+    if (qDone('xmas') && XMAS_SEASON) {
+      const got = P.qdata.crackerDay === todayKey();
+      o.push([got ? 'Merry Christmas, Santa!' : 'Do you have a cracker for me today?', () => {
+        if (got) return dialog([s('Merry Christmas! Come back tomorrow for another cracker. Ho ho ho!')]);
+        P.qdata.crackerDay = todayKey(); giveItem('christmas_cracker');
+        dialog([s('Of course! One cracker a day for my favourite helper. Pull it with a friend!')]);
+      }]);
+    }
+    return o;
+  },
+  grumble: (n, s) => {
+    const st = qStage('xmas');
+    if (st === 2) return [['Give back Santa\'s sack!', () => {
+      if (snowGoblinsAlive()) return dialog([s('Ha! My lads will bury you in snow first!')]);
+      dialog([s('Santa\'s sack? Never! Lads, get \'em!'), { fn: () => { spawnSnowGoblins(); say('Three snowball goblins leap out of the snow!', '#f84'); } }]);
+    }]];
+    if (st === 4 && invHas('goblin_gift')) return [['Santa sent you a present.', () => dialog([me('Santa wrapped this for you. Merry Christmas, Grumbleknock.'), s('For... me? A present? For ME?'), s('Nobody ever... *sniff* ...I\'m sorry I nicked the sack. Tell Santa thanks. And merry Christmas.'),
+      { fn: () => { invRemove('goblin_gift', 1); completeQuest('xmas', { items: [['santa_hat', 1], ['festive_jumper', 1], ['christmas_cracker', 3], ['gingerbread_man', 5]] }); P.qdata.crackerDay = todayKey(); } }])]];
+    return [];
+  },
+  ignar: (n, s) => [['Tell me about the Ember Pit.', () => dialog([s('Twenty-five waves of fire creatures, each worse than the last. The last wave is Infernus himself, the Molten King.'), s('Watch him closely. When he raises his fist, pray against melee. When he stamps, pray against missiles. When he rears back, pray against magic.'), s('Hurt him badly and he calls healers. Hit them, or he\'ll never die.'), s('Fall in the pit and I\'ll drag you out. You keep your things. Win, and the Ember cape is yours.' + (P.qdata.pitBest ? ' Your best so far: wave ' + P.qdata.pitBest + '.' : ''))])],
+    ['I want to enter the Ember Pit.', () => openPitIntro()]],
+});
+Object.assign(NPC_EXTRA, {
+  santa: (n, s) => dialog([s(qDone('xmas') ? 'Ho ho ho! Have you tried pelting someone with a snowball yet? There\'s plenty of snow around the square.' : 'Ho... ho... oh dear.')]),
+  grumble: (n, s) => dialog([s(qDone('xmas') ? 'Best Christmas ever! Don\'t tell the other goblins I said that.' : 'Go away. Goblins don\'t get presents, so I don\'t care about Christmas.')]),
+  ignar: (n, s) => dialog([s('The pit is hungry today.')]),
+});
+function openPitIntro() {
+  confirmBox('Enter the Ember Pit? You will face ' + PIT_WAVES + ' waves, ending with Infernus. If you fall, you keep all your items.', () => pitStart());
+}
+
+// pit HUD
+viewWrapEl.insertAdjacentHTML('beforeend', '<div id="pithud"></div>');
+document.head.insertAdjacentHTML('beforeend', '<style>#pithud{display:none;position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:5;background:rgba(40,10,4,.8);border:2px solid #000;color:#ffb21a;font-weight:600;padding:3px 12px;border-radius:4px;pointer-events:none;font-size:14px}.mob #pithud{top:46px}</style>');
+setInterval(() => {
+  const h = $('pithud'); if (!h) return;
+  if (!P || !P.pit) { if (!P || !P.raid) h.style.display = 'none'; return; }
+  h.style.display = 'block';
+  const left = pitMonsters().filter(m => m.type !== 'molten_healer').length;
+  h.textContent = P.pit.wave >= PIT_WAVES ? 'Infernus' + (left ? '' : ' defeated!') : 'Wave ' + Math.max(1, P.pit.wave) + ' / ' + PIT_WAVES + (P.pit.wait ? (P.pit.wave ? '  (next wave coming)' : '  (get ready)') : '  ·  ' + left + ' left');
+}, 300);
+// ================================================================
+//  UI 7 — quest dialogue for the new books, raid HUD and entry
+// ================================================================
+Object.assign(QTALK, {
+  morthen: (n, s) => {
+    const q = questById('curses'), st = qStage('curses');
+    if (st === 0) return [['What is this place?', () => { if (tooLow(q, s)) return; dialog([s('These ruins were once the Temple of Shadows. Its priests knew prayers that could tear the soul from a body.'), s('The altar was sealed long ago with three relics, scattered among the beasts of this land. Bring them to me, and I will forge a key.'), s('A werewolf, a rock golem and a greater demon each carry one. Will you find them?'),
+      { opts: [['I\'ll find the relics.', () => qStart('curses')], ['That sounds dangerous.', null]] }]); }]];
+    if (st === 1) {
+      const all = ['shadow_relic_1', 'shadow_relic_2', 'shadow_relic_3'].every(id => invHas(id));
+      return [[all ? 'I have all three relics.' : 'About the relics...', () => {
+        if (!all) return dialog([s('A werewolf in Maplewood, a rock golem in the Emberdeep Cavern, and a greater demon in Demon\'s Hollow. Bring me all three.')]);
+        dialog([me('Here are the three relics.'), s('Yes... I can feel them. Stand back.'), { fn: () => { ['shadow_relic_1', 'shadow_relic_2', 'shadow_relic_3'].forEach(id => invRemove(id, 1)); giveItem('shadow_key'); qSet('curses', 2, 'Use the shadow key on the Altar of Shadows.'); sfx('spell'); } }, s('The shadow key. Use it on the altar. Something will wake. Kill it, then pray.')]);
+      }]];
+    }
+    if (st === 2 && !invHas('shadow_key')) return [['I lost the shadow key.', () => { giveItem('shadow_key'); dialog([s('Careless. The relics left their mark on me; I can make another. Here.')]); }]];
+    if (st === 3) return [['The Shadow Priest is dead.', () => dialog([s('Then the altar is yours. Pray at it, and the Curses will answer you.')])]];
+    return [];
+  },
+});
+Object.assign(NPC_EXTRA, {
+  morthen: (n, s) => dialog([s(qDone('curses') ? 'Pray at the altar to switch between the Curses and the old prayers. Use them well.' : 'Mind the altar. It is not as dead as it looks.')]),
+});
+const _velisTalk = QTALK.velis;
+QTALK.velis = (n, s) => {
+  const o = _velisTalk(n, s);
+  if (!qDone('rune')) return o;
+  const q = questById('ancients'), st = qStage('ancients');
+  if (st === 0) o.push(['Is there any magic older than runes?', () => { if (tooLow(q, s)) return; dialog([s('Older? Yes. The ancients wielded smoke, shadow, blood and ice. Their power is sealed in that obelisk outside.'), s('Four guardians hold the four diamonds that wake it. They hide in the Emberdeep Cavern, in Mossmire Bog, in the Ashen Wilds and in the Frostfang Depths.'), s('Defeat them, take the diamonds, and set them in the obelisk. Be careful: they appear only when you come close.'),
+    { opts: [['I\'ll find the diamonds.', () => qStart('ancients')], ['Maybe another time.', null]] }]); }]);
+  if (st === 1) o.push(['About the diamonds...', () => dialog([s('You have ' + DIAMONDS.filter(([k]) => invHas('diamond_' + k)).length + ' of the four. Check your quest journal for where each guardian lurks, then set them in the obelisk.')])]);
+  return o;
+};
+function openRaidIntro() {
+  confirmBox('Enter the Sunken Vault raid with three bot adventurers? Five rooms: the Flooded Hall, a crystal puzzle, the Drowned Knight, the Twin Sentinels and Olmathos, the Sunken God. Dying is safe, but lowers your points and your chance at a unique.', () => raidStart());
+}
+// Altar of War: switch books here too once unlocked
+const _retreatObj = retreatObj;
+retreatObj = function (o) {
+  const r = _retreatObj(o);
+  if (r && o.def.q === 'waraltar' && (qDone('curses') || qDone('ancients'))) {
+    const opts = [];
+    if (qDone('curses')) opts.push([prayerBook() === 'curses' ? 'Switch to the standard prayers' : 'Switch to the Curses', () => setPrayerBook(prayerBook() === 'curses' ? 'normal' : 'curses')]);
+    if (qDone('ancients')) opts.push([spellBook() === 'ancient' ? 'Switch to the standard spellbook' : 'Switch to Ancient Magicks', () => setSpellBook(spellBook() === 'ancient' ? 'standard' : 'ancient')]);
+    dialog([{ opts: opts.concat([['Just restore me.', null]]) }]);
+  }
+  return r;
+};
+// raid HUD
+setInterval(() => {
+  const h = $('pithud'); if (!h || !P || P.pit) return;
+  if (!P.raid) { if (h.dataset.raid) { h.style.display = 'none'; delete h.dataset.raid; } return; }
+  h.dataset.raid = '1'; h.style.display = 'block';
+  h.textContent = 'Sunken Vault  ·  ' + RAID.rooms[Math.min(5, P.raid.room)].n + '  ·  ' + fmt(Math.floor(P.raid.pts * Math.pow(0.6, P.raid.deaths))) + ' points';
+}, 300);
 // ================================================================
 //  AUDIO — synthesised MIDI-style music & sound effects (Web Audio)
 // ================================================================
@@ -7546,6 +8811,13 @@ function track(name, bpm, parts) { TRACKS[name] = { name, bpm, parts: parts.map(
     { inst: 'organ', vol: 0.75, seq: bars(['Am', 'E', 'Am', 'Am', 'F', 'Dm', 'E', 'E'], 3, 'C/3') },
     { inst: 'bass', vol: 0.6, seq: bars(['Am', 'E', 'Am', 'Am', 'F', 'Dm', 'E', 'E'], 2, 'R/3') },
   ]);
+  const xc = ['G', 'Em', 'C', 'D', 'G', 'Em', 'Am', 'D', 'C', 'G', 'Am', 'D', 'G', 'C', 'D', 'G'];
+  track('Snowfall in Ashby', 100, [
+    { inst: 'bell', vol: 0.85, seq: 'D5/1 B4/1 G4/1 B4/1.5 A4/0.5 G4/1 E4/2 G4/1 D4/3 G4/1 A4/1 B4/1 C5/1.5 B4/0.5 A4/1 B4/3 r/3 E5/1 D5/1 C5/1 B4/1.5 C5/0.5 D5/1 G4/2 A4/1 B4/3 C5/1 B4/1 A4/1 G4/1.5 A4/0.5 B4/1 A4/1.5 G4/0.5 F#4/1 G4/3' },
+    { inst: 'pluck', vol: 0.6, seq: bars(xc, 3, 'R/1 3/1 5/1') },
+    { inst: 'bass', vol: 0.65, seq: bars(xc, 2, 'R/3') },
+    { inst: 'strings', vol: 0.35, seq: bars(xc, 4, 'C/3') },
+  ]);
   const hc = ['Cm', 'Ab', 'Bb', 'G', 'Cm', 'Fm', 'Bb', 'G'];
   track('Halls of War', 120, [
     { inst: 'brass', vol: 0.9, seq: 'C5/1.5 G4/0.5 C5/1 Eb5/1 Ab4/1.5 C5/0.5 Eb5/1 Ab5/1 Bb4/1 D5/1 F5/1 Bb5/1 G5/2 D5/2 C5/1.5 G4/0.5 C5/1 Eb5/1 Ab4/1 C5/1 F5/1 Eb5/1 D5/1 F5/1 Bb5/1 Ab5/1 G5/4' },
@@ -7556,13 +8828,14 @@ function track(name, bpm, parts) { TRACKS[name] = { name, bpm, parts: parts.map(
 }
 const AREA_MUSIC = {
   'Ashby': 'Ashby Dawn', 'Ashby Farmlands': 'Meadowsong', 'Saltmere': 'Harbour Breeze', 'Highcrest': 'Highcrest March', 'Goblin Village': 'Goblin Shuffle',
-  'Varnholm': 'Varnholm Market', 'Grand Exchange': 'Varnholm Market', 'Flax Fields': 'Meadowsong', 'Slayer Caves': 'Deep Caverns', 'The Gravebarrows': 'Barrow Mists', 'Gravebarrow Crypts': 'Barrow Mists', 'The Warlords\' Halls': 'Halls of War', 'Kruul\'s Warcamp': 'Halls of War', 'Aerix\'s Eyrie': 'Halls of War', 'Sylith\'s Sanctum': 'Halls of War', 'Valerian\'s Bastion': 'Halls of War', 'Duel Arena': 'Halls of War', 'Essence Grotto': 'Meadowsong', 'Emberdeep Cavern': 'Deep Caverns', 'Frostfang Depths': 'Deep Caverns', 'The Dark Pit': 'Deep Caverns', 'Malzareth\'s Crypt': 'Deep Caverns',
+  'Varnholm': 'Varnholm Market', 'Grand Exchange': 'Varnholm Market', 'Flax Fields': 'Meadowsong', 'Slayer Caves': 'Deep Caverns', 'The Gravebarrows': 'Barrow Mists', 'Gravebarrow Crypts': 'Barrow Mists', 'The Warlords\' Halls': 'Halls of War', 'Kruul\'s Warcamp': 'Halls of War', 'Aerix\'s Eyrie': 'Halls of War', 'Sylith\'s Sanctum': 'Halls of War', 'Valerian\'s Bastion': 'Halls of War', 'Duel Arena': 'Halls of War', 'Essence Grotto': 'Meadowsong', 'The Champion\'s Retreat': 'Ashby Dawn', 'The Ember Pit': 'Halls of War', 'Emberdeep Cavern': 'Deep Caverns', 'Frostfang Depths': 'Deep Caverns', 'The Dark Pit': 'Deep Caverns', 'Malzareth\'s Crypt': 'Deep Caverns',
 };
 function musicFor() {
   if (AU.manual) return AU.manual;
   const boss = (P.target && P.target.def && P.target.def.boss && !P.target.dead) || monsters.some(m => m.def.boss && !m.dead && m.target === P);
   if (boss) return 'Dragon\'s Wrath';
   const a = areaAt(P.x, P.y);
+  if (XMAS_SEASON && a.n === 'Ashby') return 'Snowfall in Ashby';
   if (AREA_MUSIC[a.n]) return AREA_MUSIC[a.n];
   if (a.wild) return 'Ember Wilds';
   return 'Meadowsong';
